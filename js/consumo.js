@@ -65,6 +65,9 @@
   function litrosDeRayitas(r) { var k = porRayita(); return Math.max(0, Math.min(tanqueL(), k.alfa + k.beta * r)); }
   function rayitasDeLitros(l) { var k = porRayita(); return Math.max(0, Math.min(RAYITAS, (l - k.alfa) / k.beta)); }
   function tanqueL() { return C().tanqueL > 0 ? C().tanqueL : 40; }
+  // Litros que no se cuentan en los km que quedan, como hace el tablero (el carro pita
+  // cuando cae en la última rayita, con unos 6 o 7 L)
+  function reservaL() { return C().reservaL >= 0 ? +C().reservaL : 5; }
 
   // nivel = alfa + beta x rayitas. Con los llenados a tope se sabe el nivel antes de llenar
   // (tanque - litros cargados). Se agregan dos puntos "de fábrica" (0 rayitas = 0 L,
@@ -306,11 +309,12 @@
     var nivel = M().tanque.nivel;
     if (typeof nivel !== 'number') return null;
     var r = rayitasDeLitros(nivel);
-    var km = nivel / litrosPorKmPromedio();
+    var util = Math.max(0, nivel - reservaL()); // los km no cuentan la reserva
+    var km = util / litrosPorKmPromedio();
     // Rango: todo en ciudad (con semáforos y tranque, como maneja Nacho) o todo en carretera
     var enCiudad = planViaje(100, 100).litros / 100, enCarretera = planViaje(100, 0).litros / 100;
-    return { litros: nivel, rayitas: r, km: km, bajo: r <= 2,
-      kmCiudad: enCiudad > 0 ? nivel / enCiudad : null, kmCarretera: enCarretera > 0 ? nivel / enCarretera : null };
+    return { litros: nivel, rayitas: r, km: km, bajo: r <= 2, reserva: reservaL(),
+      kmCiudad: enCiudad > 0 ? util / enCiudad : null, kmCarretera: enCarretera > 0 ? util / enCarretera : null };
   }
 
   // ---------- Plan de viaje con el consumo aprendido ----------

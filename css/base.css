@@ -458,6 +458,10 @@ body {
 .tq-rango small { display: block; font-size: 13px; font-weight: 500; opacity: 0.75; }
 .w-tanque.sin-dato .w-num { opacity: 0.5; }
 .w-tanque.sin-dato .tq-rango { display: none; }
+/* Ya no quedan km fuera de la reserva */
+.tq-agotado { display: none; font-size: 40px; font-weight: 800; line-height: 1; margin: 8px 0 6px; color: #ffcf5c; }
+.w-tanque.agotado .tq-agotado { display: block; }
+.w-tanque.agotado .tq-rango, .w-tanque.agotado .tq-km { display: none; }
 .w-tanque.sin-dato [data-w="tanque-detalle"] { font-size: 13px; opacity: 0.75; }
 
 /* b: medidor grande al lado de los km */

@@ -7,9 +7,14 @@ Genera dos cosas:
   dist/web/         la versión para publicar en HTTPS: la misma página como
                     index.html, más manifiesto, service worker e íconos,
                     para poder instalarla y usarla sin internet
+
+Las imágenes del estilo 3D (img/*.webp) van dentro del archivo de la USB. En la
+web van aparte, con su huella en el nombre: así el carro solo baja las que
+cambian y no todo en cada actualización.
 """
 import base64
 import hashlib
+import json
 import re
 import shutil
 from pathlib import Path
@@ -56,16 +61,30 @@ def main() -> None:
 
     html, ns = re.subn(r'<script src="([^"]+)"></script>', reemplazar_script, html)
     SALIDA.parent.mkdir(exist_ok=True)
-    SALIDA.write_text(html, encoding="utf-8")
+    imagenes = sorted((RAIZ / "img").glob("*.webp"))
+    dentro = {i.stem: "data:image/webp;base64," + base64.b64encode(i.read_bytes()).decode("ascii") for i in imagenes}
+    SALIDA.write_text(con_imagenes(html, dentro), encoding="utf-8")
     print(f"Listo: {SALIDA} ({SALIDA.stat().st_size / 1024:.0f} KB, {n} hojas de estilo y {ns} scripts incrustados)")
-    construir_web(html)
+    construir_web(html, imagenes)
 
 
-def construir_web(html: str) -> None:
+def con_imagenes(html: str, donde: dict) -> str:
+    """Le dice a js/escena3d.js dónde está cada imagen."""
+    return html.replace("</title>", "</title>\n<script>window.JIMNY_IMG=" + json.dumps(donde) + ";</script>", 1)
+
+
+def construir_web(html: str, imagenes: list) -> None:
     if WEB.exists():
         shutil.rmtree(WEB)
     (WEB / "iconos").mkdir(parents=True)
 
+    (WEB / "img").mkdir()
+    donde = {}
+    for i in imagenes:
+        nombre = f"img/{i.stem}.{hashlib.sha256(i.read_bytes()).hexdigest()[:8]}.webp"
+        shutil.copy2(i, WEB / nombre)
+        donde[i.stem] = nombre
+    html = con_imagenes(html, donde)
     html_web = html.replace("</title>", "</title>" + ETIQUETAS_WEB, 1)
     (WEB / "index.html").write_text(html_web, encoding="utf-8")
 
@@ -78,7 +97,7 @@ def construir_web(html: str) -> None:
     # La versión del service worker es una huella del contenido: si algo cambia,
     # el carro descarga la versión nueva y borra la vieja
     huella = hashlib.sha256((html_web + manifiesto).encode("utf-8")).hexdigest()[:10]
-    sw = (RAIZ / "web" / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", huella)
+    sw = (RAIZ / "web" / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", huella).replace("/*__IMAGENES__*/", ", ".join(json.dumps(n) for n in donde.values()))
     (WEB / "sw.js").write_text(sw, encoding="utf-8")
     print(f"Listo: {WEB} (versión {huella}). Esa carpeta es la que se publica.")
 

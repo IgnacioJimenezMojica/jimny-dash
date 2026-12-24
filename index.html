@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/escenas.css">
 <link rel="stylesheet" href="css/carro.css">
 <link rel="stylesheet" href="css/clima.css">
+<link rel="stylesheet" href="css/escena3d.css">
 </head>
 <body>
 
@@ -254,6 +255,9 @@
     </svg>
   </div>
 
+  <!-- Estilo 3D (js/escena3d.js): el paisaje, la calle y el carro en WebGL, encima del cielo. Si no se puede, se ven los dibujos de arriba. -->
+  <canvas class="lienzo3d" aria-hidden="true"></canvas>
+
   <!-- Lluvia y relámpagos, delante de todo el paisaje -->
   <div class="lluvia" aria-hidden="true"><div class="gotas gotas-lejos"></div><div class="gotas gotas-cerca"></div></div>
   <div class="relampago"></div>
@@ -339,6 +343,7 @@
         <span class="letra">F</span>
       </div>
     </div>
+    <div class="tq-agotado">En reserva</div>
     <div class="tq-rango"><span data-w="tanque-min">--</span> a <span data-w="tanque-max">--</span> km <small>ciudad a carretera</small></div>
     <div class="w-sub" data-w="tanque-detalle">Registra un llenado en Ajustes</div>
   </div>
@@ -392,6 +397,18 @@
         <label class="boton chico op-luz op-noche" for="luz-noche">Noche</label>
       </div>
       <p class="a-ayuda">Luz automática según la hora del sol<span class="a-fase"></span>.</p>
+    </div>
+    <div class="a-control a-apariencia" hidden>
+      <h4>Color del carro</h4>
+      <div class="a-colores" data-a="colores" role="group" aria-label="Color del carro"></div>
+      <p class="a-dato" data-a="color-nombre"></p>
+      <label class="a-check a-techo"><input id="a-techo" type="checkbox"> Techo negro</label>
+      <h4>Estilo de la animación</h4>
+      <div class="a-luz" role="group" aria-label="Estilo de la animación">
+        <button type="button" class="boton chico" data-estilo-escena="3d">3D</button>
+        <button type="button" class="boton chico" data-estilo-escena="clasico">Clásico</button>
+      </div>
+      <p class="a-ayuda" data-a="estilo-ayuda"></p>
     </div>
     <div class="a-control">
       <h4>Escena automática</h4>
@@ -600,6 +617,10 @@
 <!-- Opcional: fase real de la luna -->
 <script src="js/luna.js"></script>
 <!-- Opcional: panel de ajustes -->
+<script src="js/escena3d-datos.js"></script>
+<script src="js/escena3d.js"></script>
+<!-- Color y estilo del carro -->
+<script src="js/apariencia.js"></script>
 <script src="js/ajustes.js"></script>
 <!-- Solo en la versión web (HTTPS): guardar para usar sin internet y mantener la pantalla encendida -->
 <script src="js/pwa.js"></script>

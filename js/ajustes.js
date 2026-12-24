@@ -130,7 +130,7 @@
     if (!K) return;
     // Tanque
     var t = K.tanque();
-    poner('tanque-nivel', t ? 'Unas ' + num(Math.round(t.rayitas)) + ' de 10 rayitas (' + num(t.litros, 1) + ' L), para unos ' + num(Math.round(t.km / 10) * 10) + ' km' : 'Registra un llenado o corrige las rayitas para empezar.');
+    poner('tanque-nivel', t ? 'Unas ' + num(Math.round(t.rayitas)) + ' de 10 rayitas (' + num(t.litros, 1) + ' L), para unos ' + num(Math.round(t.km / 10) * 10) + ' km (sin contar la reserva de ' + num(t.reserva) + ' L)' : 'Registra un llenado o corrige las rayitas para empezar.');
     if (t) $('a-rayitas-ahora').value = String(Math.round(t.rayitas));
     // Lecturas del odómetro con lo que la app no vio
     var ul = a('lecturas'), L = d.odometro.lecturas;

@@ -250,6 +250,7 @@
     if (!tarjeta) return;
     var tq = window.jimnyConsumo ? window.jimnyConsumo.tanque() : null;
     tarjeta.classList.toggle('sin-dato', !tq);
+    if (!tq) tarjeta.classList.remove('agotado');
     var rr = tq ? Math.max(0, Math.min(10, Math.round(tq.rayitas))) : 0;
     var barras = tarjeta.querySelectorAll('[data-w="tanque-rayitas"] i');
     for (var i = 0; i < barras.length; i++) barras[i].classList.toggle('llena', i < rr);
@@ -259,7 +260,10 @@
     poner('tanque-km', diez(tq.km));
     poner('tanque-min', diez(tq.kmCiudad));
     poner('tanque-max', diez(tq.kmCarretera));
-    poner('tanque-detalle', rr + (rr === 1 ? ' rayita, ' : ' rayitas, ') + numero(tq.litros, 0) + ' L' + (rr <= 2 ? ': a llenar' : ''));
+    // Sin km fuera de la reserva: en vez de "0 a 0 km" dice "En reserva" en grande
+    var agotado = diez(tq.kmCarretera) === '0', reserva = rr <= 1 && !agotado;
+    tarjeta.classList.toggle('agotado', agotado);
+    poner('tanque-detalle', (reserva ? 'En reserva: ' : '') + rr + (rr === 1 ? ' rayita, ' : ' rayitas, ') + numero(tq.litros, 0) + ' L' + (rr <= 2 && !reserva ? ': a llenar' : ''));
   }
 
   // ---------- Hora y sol ----------

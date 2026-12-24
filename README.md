@@ -4,6 +4,8 @@ Animación de mi Jimny 2026 andando por carretera, tierra, montaña, pueblo, bar
 
 **En vivo:** https://ignaciojimenezmojica.github.io/jimny-dash/
 
+- Escena en 3D: el carro y el paisaje se modelaron en Blender y se arman en perspectiva con WebGL, con ruedas que giran lo que avanza, suspensión, faros, postes y calle mojada. Si la pantalla no puede con eso, pasa sola a los dibujos clásicos en SVG.
+- Color del carro a elegir entre los originales del Jimny.
 - La velocidad del paisaje sigue al GPS.
 - Cambia sola a atardecer y noche según la altura real del sol.
 - El cielo refleja el clima real (sol, nubes, lluvia, tormenta) y la fase de la luna.
@@ -31,8 +33,9 @@ Todo se guarda en el navegador. La página no tiene servidor propio ni analític
 |---|---|
 | `index.html` | La página (versión de desarrollo) |
 | `css/` | Estilos, escenas, carro y clima |
-| `js/` | GPS, noche, widgets, calles, zonas aprendidas, consumo, gasolineras, destinos, clima, luna, ajustes, pantalla completa |
-| `svg/` | Dibujos de cada escena |
+| `js/` | GPS, noche, widgets, calles, zonas aprendidas, escena 3D, color del carro, consumo, gasolineras, destinos, clima, luna, ajustes, pantalla completa |
+| `img/` | Imágenes del estilo 3D: carro en cada color, ruedas, árboles, casas, fondos y suelos |
+| `svg/` | Dibujos de cada escena del estilo clásico |
 | `web/` | Manifiesto, service worker e íconos para instalarla como app |
 | `construir.py` | Arma la versión final |
 | `.github/workflows/publicar.yml` | Publica la versión armada en GitHub Pages con cada push |

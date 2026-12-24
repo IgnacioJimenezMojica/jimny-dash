@@ -1,0 +1,46 @@
+/* =========================================================
+   escena3d.css: el lienzo del estilo 3D y lo que se esconde
+   mientras está encendido (html.con-3d, lo pone js/escena3d.js)
+   ========================================================= */
+
+.lienzo3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+}
+
+.con-3d .lienzo3d { opacity: 1; visibility: visible; transition: opacity 0.8s ease, visibility 0s; }
+
+/* Los dibujos clásicos se quitan del todo (ni se ven ni gastan) cuando el 3D ya está puesto */
+.con-3d .escena .lejos,
+.con-3d .escena .medio,
+.con-3d .escena .suelo,
+.con-3d .carro,
+.con-3d .velo { display: none; }
+
+/* Nubes con volumen, en vez de las dibujadas (la imagen trae una sola copia: se repite aquí) */
+.con-3d .nubes,
+.con-3d .nubes-densas { background-repeat: repeat-x; background-size: calc(100% / var(--copias)) 100%; }
+.con-3d .nubes { background-image: var(--img-nubes); --alto: 34vh; top: 4vh; }
+.con-3d .nubes-densas { background-image: var(--img-nubes-densas); --alto: 40vh; top: 0; }
+
+/* El velo oscuro de noche no está: las nubes se oscurecen aquí */
+.con-3d #luz-noche:checked ~ .escenario .escena .nubes,
+.con-3d.luz-noche #luz-auto:checked ~ .escenario .escena .nubes { filter: brightness(0.22) saturate(1.4); opacity: 0.55; }
+.con-3d.luz-crepusculo #luz-auto:checked ~ .escenario .escena .nubes { filter: brightness(0.95) sepia(0.35) saturate(1.5) hue-rotate(-18deg); opacity: 0.85; }
+
+/* ---------- Ajustes: color y estilo ---------- */
+.a-colores { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
+.a-colores button {
+  width: 58px; height: 58px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 -10px 16px rgba(0, 0, 0, 0.22), inset 0 8px 12px rgba(255, 255, 255, 0.25);
+}
+.a-colores button[aria-pressed="true"] { border-color: #ffffff; outline: 3px solid #3fae6a; outline-offset: 2px; }
+.a-techo { display: flex; margin: 6px 0; }
+.a-techo[hidden] { display: none; }
+[data-estilo-escena][aria-pressed="true"] { background: #ffffff; color: #1d2329; border-color: #ffffff; }
