@@ -69,6 +69,8 @@
   }
   if (!datos.consumo.acum || typeof datos.consumo.acum.hc !== 'number') datos.consumo.acum = { c: 0, u: 0, t: 0, hc: 0, hs: 0 };
   repararFechas();
+  // Cuando la hora se confirma (internet, GPS o a mano) se arreglan también las fechas del futuro
+  window.addEventListener('jimny-hora', function () { if (repararFechas()) guardar(); });
   // (una sola vez: si después alguien escoge Puma a propósito, se respeta)
   if (!datos.combustible.favoritasRevisadas) {
     if (JSON.stringify(datos.combustible.favoritas) === '["Puma","Texaco"]') datos.combustible.favoritas = ['Terpel', 'Texaco'];
@@ -80,54 +82,96 @@
     try { window.dispatchEvent(new CustomEvent('jimny-db')); } catch (e) { /* navegador viejo */ }
   }
 
-  // ---------- Fechas guardadas con el reloj de la pantalla atrasado ----------
-  // La pantalla del carro a veces arranca con la fecha 15 de enero de 2025. Lo que se guardó así
-  // (lecturas, llenados, viajes) se arregla con lo que sí se sabe: los km y las fechas buenas
-  // de alrededor, o la duración del viaje. Se puede correr las veces que sea (no toca lo bueno).
+  // ---------- Fechas guardadas con el reloj de la pantalla mal ----------
+  // La pantalla del carro no guarda la hora apagada: ha arrancado el 15 de enero de 2025 y el
+  // 30 de septiembre de 2028. Lo que se guardó así (lecturas, llenados, viajes) se arregla con
+  // lo que sí se sabe: los metros que contó la app (appM), los km y las fechas buenas de
+  // alrededor, o la duración del viaje. Las fechas en el futuro solo se arreglan cuando la hora
+  // ya está confirmada (internet, GPS o a mano). Se puede correr las veces que sea.
   function repararFechas() {
     var MIN = Date.UTC(2026, 0, 1), cambios = 0;
-    var ms = function (iso) { return new Date(iso).getTime(); };
-    var L = datos.odometro.lecturas; // la más nueva primero (km de mayor a menor)
-    var buenas = L.filter(function (l) { return ms(l.fecha) >= MIN; });
-    // km por milisegundo, con las lecturas buenas (si no alcanza: 70 km por día)
-    var ritmo = 70 / 86400000;
-    if (buenas.length >= 2) {
-      var a = buenas[buenas.length - 1], b = buenas[0], dt = ms(b.fecha) - ms(a.fecha);
-      if (dt > 0 && b.km > a.km) ritmo = (b.km - a.km) / dt;
-    }
-    function fechaPorKm(km, lista) {
-      var nueva = null, vieja = null;
-      lista.forEach(function (l) {
-        if (ms(l.fecha) < MIN) return;
-        if (l.km >= km && (!nueva || l.km < nueva.km)) nueva = l;
-        if (l.km <= km && (!vieja || l.km > vieja.km)) vieja = l;
+    var L0 = window.jimnyLuz;
+    var MAX = L0 && L0.estado && L0.estado.verificada ? L0.ahoraMs() + 3600000 : Infinity;
+    var ms = function (iso) { return typeof iso === 'number' ? iso : new Date(iso).getTime(); };
+    var mala = function (x) { var t = ms(x); return !(t >= MIN && t <= MAX); };
+    var iso = function (t) { return new Date(Math.round(t)).toISOString(); };
+    var L = datos.odometro.lecturas; // la más nueva primero
+    var buenas = L.filter(function (l) { return !mala(l.fecha); });
+
+    // Interpolación entre puntos buenos ordenados por x (afuera: con el ritmo de los extremos)
+    function interpolar(puntos, x, ritmo) {
+      var antes = null, despues = null;
+      puntos.forEach(function (p) {
+        if (p.x <= x && (!antes || p.x > antes.x)) antes = p;
+        if (p.x >= x && (!despues || p.x < despues.x)) despues = p;
       });
-      var t;
-      if (nueva && vieja && nueva.km !== vieja.km) t = ms(vieja.fecha) + (km - vieja.km) / (nueva.km - vieja.km) * (ms(nueva.fecha) - ms(vieja.fecha));
-      else if (vieja) t = ms(vieja.fecha) + (km - vieja.km) / ritmo;
-      else if (nueva) t = ms(nueva.fecha) - (nueva.km - km) / ritmo;
-      else return null;
-      return new Date(Math.round(t)).toISOString();
+      if (antes && despues) return antes.x === despues.x ? antes.y : antes.y + (x - antes.x) / (despues.x - antes.x) * (despues.y - antes.y);
+      if (antes) return antes.y + (x - antes.x) * ritmo;
+      if (despues) return despues.y - (despues.x - x) * ritmo;
+      return null;
     }
+    // Ritmo: ms por metro (con las lecturas buenas; si no alcanza, 70 km por día)
+    var ritmoM = 86400000 / 70000, ritmoKm = 86400000 / 70;
+    if (buenas.length >= 2) {
+      var pa = buenas[buenas.length - 1], pb = buenas[0], dt0 = ms(pb.fecha) - ms(pa.fecha);
+      if (dt0 > 0 && pb.appM > pa.appM) ritmoM = dt0 / (pb.appM - pa.appM);
+      if (dt0 > 0 && pb.km > pa.km) ritmoKm = dt0 / (pb.km - pa.km);
+    }
+    var porAppM = buenas.filter(function (l) { return typeof l.appM === 'number'; }).map(function (l) { return { x: l.appM, y: ms(l.fecha) }; });
+    var porKm = buenas.map(function (l) { return { x: l.km, y: ms(l.fecha) }; });
+    var fechaAppM = function (m) { return porAppM.length ? interpolar(porAppM, m, ritmoM) : null; };
+    var appMDeFecha = function (t) { return porAppM.length >= 2 ? interpolar(porAppM.map(function (p) { return { x: p.y, y: p.x }; }), t, 1 / ritmoM) : null; };
+    function fechaLectura(l) {
+      var t = typeof l.appM === 'number' ? fechaAppM(l.appM) : null;
+      if (t === null) t = porKm.length ? interpolar(porKm, l.km, ritmoKm) : null;
+      return t;
+    }
+
     L.forEach(function (l) {
-      if (ms(l.fecha) >= MIN) return;
-      var f = fechaPorKm(l.km, L);
-      if (f) { l.fecha = f; l.fechaEstimada = true; cambios++; }
+      if (!mala(l.fecha)) return;
+      var t = fechaLectura(l);
+      if (t !== null && t <= MAX) { l.fecha = iso(t); l.fechaEstimada = true; cambios++; }
     });
-    if (L.length && (!datos.odometro.baseFecha || ms(datos.odometro.baseFecha) < MIN)) { datos.odometro.baseFecha = L[0].fecha; cambios++; }
+    // Las lecturas quedan de la más nueva a la más vieja
+    L.sort(function (x, y) { return (y.appM || 0) - (x.appM || 0) || y.km - x.km; });
+    var o = datos.odometro;
+    if (L.length && (!o.baseFecha || mala(o.baseFecha))) { o.baseFecha = L[0].fecha; cambios++; }
+
     datos.consumo.llenados.forEach(function (f) {
-      if (ms(f.fecha) >= MIN) return;
-      var igual = L.filter(function (l) { return l.km === f.km; })[0];
-      var nueva = igual ? igual.fecha : fechaPorKm(f.km, L);
-      if (nueva) { f.fecha = nueva; f.fechaEstimada = true; cambios++; }
+      if (!mala(f.fecha)) return;
+      var igual = L.filter(function (l) { return l.km === f.km && !mala(l.fecha); })[0];
+      var t = igual ? ms(igual.fecha) : (porKm.length ? interpolar(porKm, f.km, ritmoKm) : null);
+      if (t !== null && t <= MAX) { f.fecha = iso(t); f.fechaEstimada = true; cambios++; }
     });
-    var t = datos.consumo.tanque;
-    if (t.cuando && ms(t.cuando) < MIN && datos.consumo.llenados.length) { t.cuando = datos.consumo.llenados[datos.consumo.llenados.length - 1].fecha; cambios++; }
-    datos.viajes.forEach(function (v) {
+    var tq = datos.consumo.tanque;
+    var ultimoLlenado = datos.consumo.llenados[datos.consumo.llenados.length - 1];
+    if (tq.cuando && mala(tq.cuando) && ultimoLlenado && !mala(ultimoLlenado.fecha)) { tq.cuando = ultimoLlenado.fecha; cambios++; }
+    var c = datos.combustible;
+    if (c.precioFecha && mala(c.precioFecha + 'T12:00:00') && ultimoLlenado && !mala(ultimoLlenado.fecha)) { c.precioFecha = ultimoLlenado.fecha.slice(0, 10); cambios++; }
+
+    // Viajes (el más nuevo primero). Con una punta buena: la otra sale de la duración. Con las dos
+    // malas: por los km acumulados desde el último viaje bueno, pasados a fecha con las lecturas.
+    var V = datos.viajes;
+    V.forEach(function (v) {
       var dura = ((v.minutos || 0) + (v.detenidoMin || 0)) * 60000;
-      if (v.inicio < MIN && v.fin >= MIN) { v.inicio = v.fin - dura; cambios++; }
-      else if (v.inicio >= MIN && (v.fin < MIN || v.fin < v.inicio)) { v.fin = v.inicio + dura; cambios++; }
+      if (mala(v.inicio) && !mala(v.fin)) { v.inicio = v.fin - dura; v.fechaEstimada = true; cambios++; }
+      else if (!mala(v.inicio) && (mala(v.fin) || v.fin < v.inicio)) { v.fin = v.inicio + dura; cambios++; }
     });
+    var ancla = null, kmDesde = 0, pendientes = [];
+    for (var i = V.length - 1; i >= 0; i--) {
+      var v = V[i];
+      if (!mala(v.inicio) && !mala(v.fin)) { ancla = v; kmDesde = 0; continue; }
+      var dura = ((v.minutos || 0) + (v.detenidoMin || 0)) * 60000;
+      var mAncla = ancla ? appMDeFecha(ancla.fin) : null;
+      var t = null;
+      if (mAncla !== null) t = fechaAppM(mAncla + (kmDesde + v.km) * 1000);
+      else if (ancla) t = ancla.fin + (kmDesde + v.km) * 1000 * ritmoM;
+      if (t !== null && t <= MAX) {
+        if (ancla && t - dura < ancla.fin) t = ancla.fin + dura; // no antes del viaje anterior
+        v.fin = Math.round(t); v.inicio = Math.round(t - dura); v.fechaEstimada = true; cambios++;
+        ancla = v; kmDesde = 0;
+      } else kmDesde += v.km;
+    }
     return cambios;
   }
 
@@ -139,6 +183,13 @@
 
   // Corregir con el tablero: se guarda como lectura (no se pierde lo anterior), así entre dos
   // lecturas se sabe cuántos km anduvo de verdad el carro y cuántos vio la app
+  // Km que el carro anduvo sin que la app los viera, desde la última lectura del tablero hasta km
+  function kmSinVer(km) {
+    var o = datos.odometro, ult = o.lecturas[0];
+    if (!ult || typeof ult.appM !== 'number' || !(+km > ult.km)) return 0;
+    return Math.max(0, (+km - ult.km) - (o.totalAppM - ult.appM) / 1000);
+  }
+
   function fijarOdometro(km, sinGuardar) {
     var o = datos.odometro;
     o.base = Math.max(0, +km);
@@ -312,7 +363,7 @@
   window.jimnyDB = {
     datos: function () { return datos; },
     guardar: guardar,
-    odometroKm: odometroKm, fijarOdometro: fijarOdometro, sumarMetros: sumarMetros, coberturaEntre: coberturaEntre,
+    odometroKm: odometroKm, fijarOdometro: fijarOdometro, kmSinVer: kmSinVer, sumarMetros: sumarMetros, coberturaEntre: coberturaEntre,
     repararFechas: repararFechas, estadoMantenimiento: estadoMantenimiento, registrarMantenimiento: registrarMantenimiento, sumarMeses: sumarMeses,
     costoPorKm: costoPorKm, costoDe: costoDe, galonesDe: galonesDe,
     unidad: unidad, precioEnUnidad: precioEnUnidad, precioLitro: precioLitro, fijarPrecio: fijarPrecio, cantidadDe: cantidadDe, GALON_L: GALON_L,

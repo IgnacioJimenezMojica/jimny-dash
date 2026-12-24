@@ -204,9 +204,18 @@
     else pintarGPS();
   }, 5000);
 
-  // Si la hora se corrige (internet o GPS) y resulta que el carro estuvo apagado más de 4 h, viaje nuevo
-  window.addEventListener('jimny-hora', function () {
-    if (ms() - (viaje.ultimaVez || 0) > NUEVO_VIAJE_MS) {
+  // Si la hora se corrige (internet, GPS o a mano) y resulta que el carro estuvo apagado más de 4 h, viaje nuevo
+  window.addEventListener('jimny-hora', function (ev) {
+    // Lo que se anotó con la hora mal (queda en el futuro o antes de 2026) se corre igual que la hora
+    var cambio = (ev.detail && ev.detail.cambio) || 0, ya = ms();
+    if (cambio) {
+      if (viaje.inicio > ya + 60000 || viaje.inicio < FECHA_MINIMA) viaje.inicio += cambio;
+      if (viaje.ultimaVez > ya + 60000 || viaje.ultimaVez < FECHA_MINIMA) viaje.ultimaVez += cambio;
+      viaje.ultimaVez = Math.min(viaje.ultimaVez, ya);
+      viaje.inicio = Math.min(viaje.inicio, viaje.ultimaVez);
+      guardar('jimny-viaje', viaje);
+    }
+    if (ya - (viaje.ultimaVez || 0) > NUEVO_VIAJE_MS) {
       if (window.jimnyDB) window.jimnyDB.guardarViaje(viaje);
       viaje = nuevoViaje(); guardar('jimny-viaje', viaje); pintarGPS();
     }
@@ -245,8 +254,11 @@
     var barras = tarjeta.querySelectorAll('[data-w="tanque-rayitas"] i');
     for (var i = 0; i < barras.length; i++) barras[i].classList.toggle('llena', i < rr);
     tarjeta.dataset.nivel = !tq ? 'ok' : rr <= 1 ? 'reserva' : rr <= 2 ? 'bajo' : 'ok';
-    if (!tq) { poner('tanque-km', '--'); poner('tanque-detalle', 'Registra un llenado en Ajustes'); return; }
-    poner('tanque-km', numero(Math.round(Math.max(0, tq.km) / 10) * 10));
+    var diez = function (n) { return typeof n === 'number' ? numero(Math.round(Math.max(0, n) / 10) * 10) : '--'; };
+    if (!tq) { poner('tanque-km', '--'); poner('tanque-min', '--'); poner('tanque-max', '--'); poner('tanque-detalle', 'Registra un llenado en Ajustes'); return; }
+    poner('tanque-km', diez(tq.km));
+    poner('tanque-min', diez(tq.kmCiudad));
+    poner('tanque-max', diez(tq.kmCarretera));
     poner('tanque-detalle', rr + (rr === 1 ? ' rayita, ' : ' rayitas, ') + numero(tq.litros, 0) + ' L' + (rr <= 2 ? ': a llenar' : ''));
   }
 

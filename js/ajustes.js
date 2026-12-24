@@ -191,7 +191,10 @@
     if (accion === 'odo') {
       var v = parseFloat($('a-odo').value);
       if (!(v >= 0)) { aviso('Escribe el kilometraje del tablero.'); return; }
-      db.fijarOdometro(v); $('a-odo').value = ''; aviso('Odómetro guardado: ' + num(v) + ' km.');
+      var sinVer = db.kmSinVer(v);
+      var gastoSinVer = window.jimnyConsumo ? window.jimnyConsumo.corregirOdometro(v) : (db.fijarOdometro(v), 0);
+      $('a-odo').value = '';
+      aviso('Odómetro guardado: ' + num(v) + ' km.' + (gastoSinVer > 0.05 ? ' La app no vio ' + num(Math.round(sinVer)) + ' km: se descontaron unos ' + gastoSinVer.toFixed(1) + ' L del tanque.' : ''));
     } else if (accion === 'mant') {
       var d = db.datos().mantenimiento;
       d.fecha = $('a-mant-fecha').value || null;
@@ -264,6 +267,11 @@
     ];
     lista.innerHTML = '';
     items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; lista.appendChild(li); });
+    var campoHora = document.getElementById('a-hora');
+    if (campoHora && window.jimnyLuz) {
+      var h = window.jimnyLuz.ahora(), d2 = function (n) { return ('0' + n).slice(-2); };
+      campoHora.value = h.getFullYear() + '-' + d2(h.getMonth() + 1) + '-' + d2(h.getDate()) + 'T' + d2(h.getHours()) + ':' + d2(h.getMinutes());
+    }
   }
 
   function probarSensores() {
@@ -316,6 +324,11 @@
     if (!b) return;
     var accion = b.getAttribute('data-accion');
     if (accion === 'diag-sensores') probarSensores();
+    else if (accion === 'poner-hora') {
+      var v = document.getElementById('a-hora').value;
+      var t = v ? new Date(v).getTime() : NaN;
+      if (!isNaN(t) && window.jimnyLuz) { window.jimnyLuz.ponerHora(0, 0, t); pintarPantalla(); }
+    }
     else if (accion === 'diag-gps') probarGPS();
     else if (accion === 'diag-internet') probarInternet();
     else if (accion === 'diag-mapa') {

@@ -329,7 +329,7 @@ body {
   min-width: 140px;
   padding: 10px 14px 12px;
   border-radius: 16px;
-  background: rgba(18, 24, 30, 0.58);
+  background: rgba(18, 24, 30, 0.8);
   color: #ffffff;
   line-height: 1.15;
 }
@@ -438,20 +438,44 @@ body {
 .w-carro[data-nivel="vencido"] { background: rgba(170, 45, 30, 0.75); }
 .w-carro[data-nivel="sin"] [data-w="servicio"] { font-size: 13px; opacity: 0.75; }
 .w-detalle { max-width: 210px; }
-/* Tanque: medidor como el del tablero (10 rayitas de E a F) */
-.medidor { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+/* Tanque: km que quedan bien grandes, medidor como el del tablero (10 rayitas de E a F)
+   y el rango: todo en ciudad o todo en carretera. Tres estilos (data-estilo): a, b y c */
+.w-tanque { min-width: 250px; }
+.tq-cuerpo { display: flex; flex-direction: column; gap: 4px; }
+.medidor { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .medidor .bomba { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
-.medidor .letra { font-size: 14px; font-weight: 700; opacity: 0.7; }
-.rayitas { display: inline-flex; align-items: flex-end; gap: 3px; }
-.rayitas i { display: block; width: 9px; height: 26px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
+.medidor .letra { font-size: 15px; font-weight: 700; opacity: 0.7; }
+.rayitas { display: inline-flex; align-items: flex-end; gap: 4px; }
+.rayitas i { display: block; width: 12px; height: 26px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); }
 .rayitas i.llena { background: #ffffff; }
 .w-tanque[data-nivel="bajo"] .rayitas i.llena { background: #ffb02e; }
 .w-tanque[data-nivel="reserva"] .rayitas i.llena { background: #ff5a4f; animation: latido 1.2s ease-in-out infinite; }
-.w-tanque[data-nivel="bajo"], .w-tanque[data-nivel="reserva"] { background: rgba(120, 70, 10, 0.72); }
+.w-tanque[data-nivel="bajo"], .w-tanque[data-nivel="reserva"] { background: rgba(120, 70, 10, 0.8); }
 .w-tanque[data-nivel="bajo"] [data-w="tanque-detalle"], .w-tanque[data-nivel="reserva"] [data-w="tanque-detalle"] { color: #ffcf5c; font-weight: 700; }
-.w-tanque .w-num { font-size: 38px; }
+.w-tanque .w-num.tq-km { font-size: 60px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.w-tanque .tq-km small { font-size: 24px; }
+.tq-rango { font-size: 20px; font-weight: 700; margin-top: 6px; }
+.tq-rango small { display: block; font-size: 13px; font-weight: 500; opacity: 0.75; }
 .w-tanque.sin-dato .w-num { opacity: 0.5; }
+.w-tanque.sin-dato .tq-rango { display: none; }
 .w-tanque.sin-dato [data-w="tanque-detalle"] { font-size: 13px; opacity: 0.75; }
+
+/* b: medidor grande al lado de los km */
+.w-tanque[data-estilo="b"] .tq-cuerpo { flex-direction: row; align-items: center; gap: 16px; }
+.w-tanque[data-estilo="b"] .medidor { flex-direction: column-reverse; gap: 2px; margin: 0; }
+.w-tanque[data-estilo="b"] .rayitas { flex-direction: column-reverse; gap: 2px; }
+.w-tanque[data-estilo="b"] .rayitas i { width: 42px; height: 7px; }
+.w-tanque[data-estilo="b"] .medidor .bomba { display: none; }
+.w-tanque[data-estilo="b"] .w-num.tq-km { font-size: 66px; }
+
+/* c: el rango es lo principal */
+.w-tanque[data-estilo="c"] .tq-cuerpo { flex-direction: column-reverse; }
+.w-tanque[data-estilo="c"] .w-num.tq-km { font-size: 22px; font-weight: 700; }
+.w-tanque[data-estilo="c"] .w-num.tq-km::before { content: "con tu manejo: "; font-size: 15px; font-weight: 500; opacity: 0.8; }
+.w-tanque[data-estilo="c"] .tq-km small { font-size: 15px; }
+.w-tanque[data-estilo="c"] .tq-rango { font-size: 44px; font-weight: 800; line-height: 1; margin: 6px 0 4px; }
+.w-tanque[data-estilo="c"] .tq-rango small { font-size: 13px; }
+.w-tanque[data-estilo="c"] .rayitas i { width: 16px; height: 30px; }
 .w-viaje.en-tranque .w-tit::after { content: " en tranque"; color: #ffb36b; }
 
 .flecha {
@@ -525,7 +549,7 @@ body {
 .a-rejilla label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; opacity: 0.9; }
 .a-check { flex-direction: row !important; align-items: center; gap: 10px !important; font-size: 18px !important; }
 .a-check input { width: 26px; height: 26px; }
-.ajustes input[type="number"], .ajustes input[type="date"], .ajustes input[type="text"], .ajustes select {
+.ajustes input[type="number"], .ajustes input[type="date"], .ajustes input[type="datetime-local"], .ajustes input[type="text"], .ajustes select {
   min-height: 52px;
   padding: 0 12px;
   border-radius: 12px;
@@ -627,4 +651,36 @@ button.boton { font-family: inherit; }
   .carroceria { animation: none !important; }
   .titilar { animation: none; }
   .escena { transition: none; }
+}
+
+/* Aviso de hora sin confirmar (luz.js): con un toque se abre el reloj para ponerla */
+.aviso-hora {
+  position: fixed; left: 16px; bottom: 16px; z-index: 5;
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px 10px 18px; border-radius: 999px;
+  background: rgba(120, 70, 10, 0.9); color: #ffe3a3;
+  font-size: 18px; font-weight: 700;
+}
+.aviso-hora[hidden] { display: none; }
+.aviso-hora input {
+  min-height: 48px; padding: 0 10px; border-radius: 12px; border: 0;
+  background: #ffffff; color: #111111; font-size: 22px; font-family: inherit; font-weight: 700;
+}
+#ajustes:checked ~ .aviso-hora { display: none; }
+
+/* Pantallas bajas (1024x600): el tanque más compacto para no tapar el carro */
+@media (max-height: 620px) {
+  .w-tanque { min-width: 220px; }
+  .w-tanque .w-num.tq-km { font-size: 46px; }
+  .w-tanque .tq-km small { font-size: 20px; }
+  .rayitas i { width: 10px; height: 20px; }
+  .tq-rango { font-size: 17px; margin-top: 4px; }
+  .w-tanque[data-estilo="b"] .w-num.tq-km { font-size: 50px; }
+  .w-tanque[data-estilo="b"] .rayitas i { width: 34px; height: 5px; }
+  .w-tanque[data-estilo="c"] .tq-rango { font-size: 34px; }
+  .w-tanque[data-estilo="c"] .rayitas i { width: 12px; height: 22px; }
+}
+@media (max-height: 620px) {
+  .tq-rango small { display: inline; margin-left: 4px; }
+  .w-tanque .tq-cuerpo { gap: 2px; }
 }

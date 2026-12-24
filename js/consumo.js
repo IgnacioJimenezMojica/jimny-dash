@@ -187,6 +187,20 @@
     if (typeof t.nivel === 'number') t.nivel = Math.max(0, t.nivel - litros);
   }
 
+  // Km que el carro anduvo sin la app (se sabe al corregir el odómetro): también gastaron
+  // gasolina, al consumo real promedio
+  function gastarSinVer(km) {
+    if (!(km > 0)) return 0;
+    var litros = km * litrosPorKmPromedio();
+    gastar(litros);
+    return litros;
+  }
+  function corregirOdometro(km) {
+    var l = gastarSinVer(db.kmSinVer(km));
+    db.fijarOdometro(km);
+    return l;
+  }
+
   // Un tramo en movimiento: metros, segundos y velocidad (km/h). Devuelve lo gastado.
   function movimiento(metros, segundos, kmh) {
     if (!(metros > 0)) return null;
@@ -236,8 +250,10 @@
     L.push(f);
     if (L.length > 60) L.shift();
     M().acum = { c: 0, u: 0, t: 0, hc: 0, hs: 0 };
-    // El tanque queda lleno, o con lo que había más lo cargado
+    // El tanque queda lleno, o con lo que había más lo cargado (antes se descuenta lo que se
+    // gastó en los km que la app no vio)
     var t = M().tanque;
+    gastarSinVer(db.kmSinVer(km));
     if (f.aTope) t.nivel = tanqueL();
     else if (typeof f.rayitasDespues === 'number') t.nivel = litrosDeRayitas(f.rayitasDespues);
     else if (typeof t.nivel === 'number') t.nivel = Math.min(tanqueL(), t.nivel + litros);
@@ -291,7 +307,10 @@
     if (typeof nivel !== 'number') return null;
     var r = rayitasDeLitros(nivel);
     var km = nivel / litrosPorKmPromedio();
-    return { litros: nivel, rayitas: r, km: km, bajo: r <= 2 };
+    // Rango: todo en ciudad (con semáforos y tranque, como maneja Nacho) o todo en carretera
+    var enCiudad = planViaje(100, 100).litros / 100, enCarretera = planViaje(100, 0).litros / 100;
+    return { litros: nivel, rayitas: r, km: km, bajo: r <= 2,
+      kmCiudad: enCiudad > 0 ? nivel / enCiudad : null, kmCarretera: enCarretera > 0 ? nivel / enCarretera : null };
   }
 
   // ---------- Plan de viaje con el consumo aprendido ----------
@@ -328,7 +347,7 @@
 
   // Gasto de un recorrido según sus partes (para mostrar cuánto fue detenido y en tranque)
   window.jimnyConsumo = {
-    planViaje: planViaje, manejoEnCiudad: manejoEnCiudad,
+    planViaje: planViaje, manejoEnCiudad: manejoEnCiudad, corregirOdometro: corregirOdometro,
     movimiento: movimiento, detenido: detenido, enTranque: enTranque,
     agregarLlenado: agregarLlenado, borrarLlenado: borrarLlenado, corregirRayitas: corregirRayitas,
     coeficientes: coeficientes, iniciales: iniciales, factorTranque: factorTranque,

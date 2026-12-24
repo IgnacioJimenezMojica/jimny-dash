@@ -282,6 +282,9 @@
   <label class="boton b-ocultar" for="ocultar">Ocultar</label>
 </nav>
 
+<!-- Aviso: la pantalla arrancó con la hora mal y no hay internet ni GPS para confirmarla (luz.js) -->
+<label class="aviso-hora" hidden><span>Hora sin confirmar, tócala para ponerla</span><input type="time" aria-label="Poner la hora"></label>
+
 <!-- Panel de datos (widgets). Lo llena js/widgets.js; sin JavaScript no aparece. -->
 <section class="widgets" aria-label="Datos del viaje">
   <div data-tarjeta="vel" class="w w-vel">
@@ -325,15 +328,18 @@
     <div class="w-sub" data-w="servicio">Configúralo en Ajustes</div>
   </div>
   <!-- Tanque: medidor de 10 rayitas como el del tablero y los km que quedan (consumo.js) -->
-  <div data-tarjeta="tanque" class="w w-tanque sin-dato" data-nivel="ok">
+  <div data-tarjeta="tanque" class="w w-tanque sin-dato" data-nivel="ok" data-estilo="a">
     <div class="w-tit">Tanque</div>
-    <div class="medidor" aria-hidden="true">
-      <svg class="bomba" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h12M6 7h6v4H6zM14 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>
-      <span class="letra">E</span>
-      <span class="rayitas" data-w="tanque-rayitas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="letra">F</span>
+    <div class="tq-cuerpo">
+      <div class="w-num tq-km"><span data-w="tanque-km">--</span><small>km</small></div>
+      <div class="medidor" aria-hidden="true">
+        <svg class="bomba" viewBox="0 0 24 24"><path d="M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h12M6 7h6v4H6zM14 9h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>
+        <span class="letra">E</span>
+        <span class="rayitas" data-w="tanque-rayitas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="letra">F</span>
+      </div>
     </div>
-    <div class="w-num"><span data-w="tanque-km">--</span><small>km</small></div>
+    <div class="tq-rango"><span data-w="tanque-min">--</span> a <span data-w="tanque-max">--</span> km <small>ciudad a carretera</small></div>
     <div class="w-sub" data-w="tanque-detalle">Registra un llenado en Ajustes</div>
   </div>
   <div data-tarjeta="gas" class="w w-gas sin-dato">
@@ -543,6 +549,8 @@
     <h3>Diagnóstico de la pantalla</h3>
     <p class="a-ayuda">Para saber qué tiene esta pantalla: sensores de movimiento (para un inclinómetro 4x4), GPS e internet.</p>
     <ul class="a-lista" data-a="diag-pantalla"></ul>
+    <p class="a-ayuda">Si la pantalla arrancó con la hora mal y no hay internet, ponla aquí (con internet se corrige sola).</p>
+    <div class="a-fila"><input type="datetime-local" id="a-hora" aria-label="Fecha y hora"><button type="button" class="boton chico" data-accion="poner-hora">Poner</button></div>
     <div class="a-fila">
       <button type="button" class="boton chico" data-accion="diag-sensores">Probar sensores</button>
       <button type="button" class="boton chico" data-accion="diag-gps">Probar GPS</button>
