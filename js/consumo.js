@@ -190,12 +190,12 @@
     if (typeof t.nivel === 'number') t.nivel = Math.max(0, t.nivel - litros);
   }
 
-  // Km que el carro anduvo sin la app (se sabe al corregir el odómetro): también gastaron
-  // gasolina, al consumo real promedio
-  function gastarSinVer(km) {
+  // Km que el carro anduvo sin la app (se sabe al corregir el odómetro o al volver a la app):
+  // también gastaron gasolina, al consumo real promedio. sinTanque: solo calcula los litros
+  function gastarSinVer(km, sinTanque) {
     if (!(km > 0)) return 0;
     var litros = km * litrosPorKmPromedio();
-    gastar(litros);
+    if (!sinTanque) gastar(litros);
     return litros;
   }
   function corregirOdometro(km) {
@@ -351,7 +351,7 @@
 
   // Gasto de un recorrido según sus partes (para mostrar cuánto fue detenido y en tranque)
   window.jimnyConsumo = {
-    planViaje: planViaje, manejoEnCiudad: manejoEnCiudad, corregirOdometro: corregirOdometro,
+    planViaje: planViaje, manejoEnCiudad: manejoEnCiudad, corregirOdometro: corregirOdometro, gastarSinVer: gastarSinVer,
     movimiento: movimiento, detenido: detenido, enTranque: enTranque,
     agregarLlenado: agregarLlenado, borrarLlenado: borrarLlenado, corregirRayitas: corregirRayitas,
     coeficientes: coeficientes, iniciales: iniciales, factorTranque: factorTranque,

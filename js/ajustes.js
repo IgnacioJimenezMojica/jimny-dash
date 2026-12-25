@@ -106,10 +106,22 @@
       var li = document.createElement('li');
       var f = new Date(v.inicio);
       li.textContent = f.toLocaleDateString('es-PA', { day: 'numeric', month: 'short' }) + ' ' + f.toLocaleTimeString('es-PA', { hour: 'numeric', minute: '2-digit' }) +
-        ': ' + num(v.km, 1) + ' km, ' + v.minutos + ' min' + (v.costo !== null && v.costo !== undefined ? ', ' + dinero(v.costo) : '');
+        ': ' + num(v.km, 1) + ' km, ' + v.minutos + ' min' + (v.costo !== null && v.costo !== undefined ? ', ' + dinero(v.costo) : '') +
+        (v.recuperadoKm > 0 ? ' (' + num(v.recuperadoKm, 1) + ' km con la app cerrada)' : '');
       lv.appendChild(li);
     });
     if (!d.viajes.length) { var li = document.createElement('li'); li.textContent = 'Todavía no hay viajes guardados.'; lv.appendChild(li); }
+
+    // Km recuperados al volver a la app (recuperar.js)
+    var lr = a('recuperados'), R = d.recuperar.lista;
+    lr.innerHTML = '';
+    R.slice(0, 6).forEach(function (x) {
+      var li = document.createElement('li'), f = new Date(x.fecha);
+      li.textContent = f.toLocaleDateString('es-PA', { day: 'numeric', month: 'short' }) + ' ' + f.toLocaleTimeString('es-PA', { hour: 'numeric', minute: '2-digit' }) +
+        ': ' + num(x.km, 1) + ' km, ' + num(x.litros, 1) + ' L, ' + (x.porRuta ? 'por carretera' : 'aproximado');
+      lr.appendChild(li);
+    });
+    if (!R.length) { var lin = document.createElement('li'); lin.textContent = 'Todavía no se ha recuperado ninguno.'; lr.appendChild(lin); }
   }
 
   // ---------- Tanque, lecturas del odómetro, llenados y consumo real ----------
@@ -138,7 +150,7 @@
     L.slice(0, 4).forEach(function (l, i) {
       var li = document.createElement('li'), txt = fechaLarga(new Date(l.fecha)) + ': ' + num(l.km) + ' km';
       var cob = L[i + 1] ? db.coberturaEntre(l, L[i + 1]) : null;
-      if (cob) txt += '. Desde la anterior la app vio ' + num(cob.parte * 100) + ' % (' + num(cob.kmApp, 0) + ' de ' + num(cob.kmReal) + ' km)';
+      if (cob) txt += '. Desde la anterior la app vio ' + num(cob.parte * 100) + ' % (' + num(cob.kmApp, 0) + ' de ' + num(cob.kmReal) + ' km)' + (cob.kmRecuperados >= 0.5 ? ' y recuperó ' + num(cob.kmRecuperados) + ' km al volver' : '');
       li.textContent = txt; ul.appendChild(li);
     });
     // Consumo real
@@ -381,8 +393,10 @@
   function pintarZonas() {
     var Z = window.jimnyZonas;
     $('a-aprender').checked = db.datos().escenas.aprender !== false;
+    $('a-recuperar').checked = db.datos().recuperar.activo !== false;
     poner('zonas', Z ? 'Zonas aprendidas: ' + Z.cantidad() : '');
   }
+  $('a-recuperar').addEventListener('change', function () { db.datos().recuperar.activo = this.checked; db.guardar(); });
   $('a-aprender').addEventListener('change', function () { db.datos().escenas.aprender = this.checked; db.guardar(); });
   panel.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-accion]');

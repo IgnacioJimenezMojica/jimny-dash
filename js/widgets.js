@@ -96,6 +96,15 @@
     if (g.tranque) viaje.segTranque += segundos;
   }
 
+  // Km hechos con la app cerrada o tapada, calculados al volver (recuperar.js)
+  function sumarRecuperado(metros, segundos, litros) {
+    viaje.metros += metros; viaje.segundos += segundos; viaje.litros += litros;
+    viaje.recuperadoM = (viaje.recuperadoM || 0) + metros;
+    viaje.ultimaVez = ms();
+    guardar('jimny-viaje', viaje);
+    pintarGPS();
+  }
+
   window.addEventListener('jimny-gps', function (ev) {
     var d = ev.detail || {};
     if (d.apagado) { gps.activo = false; gps.ultimo = null; gps.vel = 0; pintarGPS(); return; }
@@ -163,6 +172,7 @@
     if (viaje.litrosDetenido * precio >= 0.005) partes.push('detenido ' + dinero(viaje.litrosDetenido * precio) + ' (' + Math.round(viaje.segDetenido / 60) + ' min)');
     if (viaje.litrosTranque * precio >= 0.005 || viaje.segTranque >= 60) partes.push('tranque ' + dinero(viaje.litrosTranque * precio) + ' (' + Math.round(viaje.segTranque / 60) + ' min)');
     poner('gasto-detalle', partes.length ? 'De eso, ' + partes.join(', ') : '');
+    poner('recuperado', viaje.recuperadoM >= 50 ? 'Incluye ' + numero(viaje.recuperadoM / 1000, 1) + ' km con la app cerrada' : '');
     var tv = panel.querySelector('.w-viaje');
     if (tv) tv.classList.toggle('en-tranque', !!(window.jimnyConsumo && window.jimnyConsumo.enTranque()));
     pintarCarro();
@@ -457,7 +467,7 @@
   window.addEventListener('online', pedirClima);
 
   window.jimnyWidgets = {
-    viaje: function () { return viaje; }, pintar: pintarGPS, gps: gps, pedirClima: pedirClima, calcularSol: calcularSol,
+    viaje: function () { return viaje; }, sumarRecuperado: sumarRecuperado, pintar: pintarGPS, gps: gps, pedirClima: pedirClima, calcularSol: calcularSol,
     textoLluvia: textoLluvia, pintarLluvia: pintarLluvia,
     NOMBRES_TARJETAS: NOMBRES_TARJETAS, tarjetaVisible: tarjetaVisible, fijarTarjeta: fijarTarjeta,
     // Herramientas para gasolineras.js y destinos.js

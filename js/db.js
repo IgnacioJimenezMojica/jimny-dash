@@ -26,7 +26,8 @@
     return {
       version: 1,
       // lecturas: cada vez que se corrige con el tablero (km real y km que la app había visto)
-      odometro: { base: null, baseFecha: null, sumadoM: 0, totalAppM: 0, lecturas: [] },
+      // recuperadoM: de lo sumado desde la última lectura, lo que se dedujo al volver a la app (recuperar.js)
+      odometro: { base: null, baseFecha: null, sumadoM: 0, totalAppM: 0, recuperadoM: 0, lecturas: [] },
       mantenimiento: { fecha: null, km: null, meses: 3, kmIntervalo: 5000, historial: [] },
       // Precio máximo de la gasolina de 91 en Panamá y Colón del 16 al 30 de octubre de 2026 (Secretaría de Energía).
       // Consumo: unos 12 km/l, lo que reportan dueños de Jimny 1.5 manual con parrilla y llantas AT (8,3 l/100 km);
@@ -41,6 +42,7 @@
       viajes: [],
       destinos: { lista: [], activo: null },
       pantalla: { ocultas: [] },   // tarjetas del panel que no se quieren ver
+      recuperar: { activo: true, lista: [] }, // km hechos con la app cerrada o tapada (recuperar.js)
       escenas: { aprender: true }, // aprender la escena de cada zona (zonas.js)
       apariencia: { color: 'jungla', techoNegro: false, estilo: '3d', graficos: 'auto' }, // color del carro y estilo de la escena (apariencia.js)
     };
@@ -184,11 +186,11 @@
 
   // Corregir con el tablero: se guarda como lectura (no se pierde lo anterior), así entre dos
   // lecturas se sabe cuántos km anduvo de verdad el carro y cuántos vio la app
-  // Km que el carro anduvo sin que la app los viera, desde la última lectura del tablero hasta km
+  // Km que el carro anduvo sin que la app los viera ni los recuperara, desde la última lectura del tablero hasta km
   function kmSinVer(km) {
     var o = datos.odometro, ult = o.lecturas[0];
     if (!ult || typeof ult.appM !== 'number' || !(+km > ult.km)) return 0;
-    return Math.max(0, (+km - ult.km) - (o.totalAppM - ult.appM) / 1000);
+    return Math.max(0, (+km - ult.km) - (o.totalAppM - ult.appM + (o.recuperadoM || 0)) / 1000);
   }
 
   function fijarOdometro(km, sinGuardar) {
@@ -196,7 +198,9 @@
     o.base = Math.max(0, +km);
     o.baseFecha = new Date(window.jimnyLuz && window.jimnyLuz.ahoraMs ? window.jimnyLuz.ahoraMs() : Date.now()).toISOString();
     o.sumadoM = 0;
-    o.lecturas.unshift({ fecha: o.baseFecha, km: o.base, appM: Math.round(o.totalAppM) });
+    // recM: km recuperados entre la lectura anterior y esta
+    o.lecturas.unshift({ fecha: o.baseFecha, km: o.base, appM: Math.round(o.totalAppM), recM: Math.round(o.recuperadoM || 0) });
+    o.recuperadoM = 0;
     if (o.lecturas.length > 100) o.lecturas.length = 100;
     if (!sinGuardar) guardar();
   }
@@ -205,7 +209,7 @@
   function coberturaEntre(nueva, vieja) {
     var real = nueva.km - vieja.km, app = (nueva.appM - vieja.appM) / 1000;
     if (!(real > 0)) return null;
-    return { kmReal: real, kmApp: app, sinRegistrar: Math.max(0, real - app), parte: Math.min(1, app / real) };
+    return { kmReal: real, kmApp: app, kmRecuperados: (nueva.recM || 0) / 1000, sinRegistrar: Math.max(0, real - app), parte: Math.min(1, app / real) };
   }
 
   var pendienteGuardar = 0;
@@ -215,6 +219,13 @@
     datos.odometro.totalAppM += m;
     // Guardar como mucho cada 10 s para no escribir en cada posición
     if (Date.now() - pendienteGuardar > 10000) { pendienteGuardar = Date.now(); guardar(); }
+  }
+  // Los recuperados suman al odómetro pero no a lo que la app vio (totalAppM)
+  function sumarRecuperados(m) {
+    if (!(m > 0)) return;
+    datos.odometro.sumadoM += m;
+    datos.odometro.recuperadoM = (datos.odometro.recuperadoM || 0) + m;
+    guardar();
   }
   window.addEventListener('pagehide', guardar);
 
@@ -282,6 +293,7 @@
     var costo = typeof v.litros === 'number' ? v.litros * precioLitro() : costoDe(km);
     datos.viajes.unshift({ inicio: v.inicio, fin: v.ultimaVez, km: Math.round(km * 10) / 10, minutos: Math.round(v.segundos / 60), maxima: Math.round(v.maxima), costo: costo,
       litros: typeof v.litros === 'number' ? Math.round(v.litros * 100) / 100 : null,
+      recuperadoKm: Math.round((v.recuperadoM || 0) / 100) / 10,
       detenidoMin: Math.round((v.segDetenido || 0) / 60), tranqueMin: Math.round((v.segTranque || 0) / 60) });
     if (datos.viajes.length > 200) datos.viajes.length = 200;
     guardar();
@@ -364,7 +376,7 @@
   window.jimnyDB = {
     datos: function () { return datos; },
     guardar: guardar,
-    odometroKm: odometroKm, fijarOdometro: fijarOdometro, kmSinVer: kmSinVer, sumarMetros: sumarMetros, coberturaEntre: coberturaEntre,
+    odometroKm: odometroKm, fijarOdometro: fijarOdometro, kmSinVer: kmSinVer, sumarMetros: sumarMetros, sumarRecuperados: sumarRecuperados, coberturaEntre: coberturaEntre,
     repararFechas: repararFechas, estadoMantenimiento: estadoMantenimiento, registrarMantenimiento: registrarMantenimiento, sumarMeses: sumarMeses,
     costoPorKm: costoPorKm, costoDe: costoDe, galonesDe: galonesDe,
     unidad: unidad, precioEnUnidad: precioEnUnidad, precioLitro: precioLitro, fijarPrecio: fijarPrecio, cantidadDe: cantidadDe, GALON_L: GALON_L,

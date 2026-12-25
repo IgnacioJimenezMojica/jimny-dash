@@ -304,6 +304,7 @@
     <div class="w-sub" data-w="tiempo">0 min en movimiento</div>
     <div class="w-sub" data-w="costo"></div>
     <div class="w-nota w-detalle" data-w="gasto-detalle"></div>
+    <div class="w-nota w-detalle" data-w="recuperado"></div>
     <div class="w-nota"><span class="n-normal">Dos toques para reiniciar</span><span class="n-armado">Toca otra vez para reiniciar</span></div>
   </div>
   <div data-tarjeta="rumbo" class="w w-rumbo">
@@ -571,6 +572,12 @@
     <p class="a-dato" data-a="mes"></p>
     <ul class="a-lista" data-a="viajes"></ul>
   </section>
+  <section data-tab="viajes" class="a-bloque">
+    <h3>Km con la app cerrada</h3>
+    <label class="a-check"><input id="a-recuperar" type="checkbox"> Sumarlos al volver</label>
+    <p class="a-ayuda">Si cierras la app o pones el radio encima, el GPS deja de llegar. Al volver, se calcula por carretera lo que anduviste desde el último punto y se suma al viaje, al odómetro y a la gasolina. Si saliste y volviste al mismo lugar no se nota: eso se arregla con el odómetro del tablero.</p>
+    <ul class="a-lista" data-a="recuperados"></ul>
+  </section>
 
   <section data-tab="sistema" class="a-bloque a-diag">
     <h3>Diagnóstico de la pantalla</h3>
@@ -622,6 +629,8 @@
 <script src="js/gasolineras.js"></script>
 <!-- Destinos guardados con distancia y tiempo por carretera (OSRM) -->
 <script src="js/destinos.js"></script>
+<!-- Km hechos con la app cerrada o tapada, calculados al volver (OSRM) -->
+<script src="js/recuperar.js"></script>
 <!-- Opcional: el cielo sigue el clima real (sol, nubes, lluvia, tormenta) -->
 <script src="js/cielo.js"></script>
 <!-- Opcional: fase real de la luna -->

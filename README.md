@@ -22,7 +22,7 @@ HTML, CSS y JavaScript puro, sin dependencias. Sin JavaScript la animación igua
 |---|---|
 | Open-Meteo | Clima y pronóstico de lluvia |
 | OpenStreetMap (Overpass) | Límite de velocidad, tipo de calle y gasolineras |
-| OSRM | Distancia y tiempo por carretera a los destinos |
+| OSRM | Distancia y tiempo por carretera a los destinos, y los km hechos con la app cerrada |
 | OpenStreetMap (Nominatim) | Buscar direcciones al guardar un destino |
 
 Todo se guarda en el navegador. La página no tiene servidor propio ni analítica.
@@ -33,7 +33,7 @@ Todo se guarda en el navegador. La página no tiene servidor propio ni analític
 |---|---|
 | `index.html` | La página (versión de desarrollo) |
 | `css/` | Estilos, escenas, carro y clima |
-| `js/` | GPS, noche, widgets, calles, zonas aprendidas, escena 3D, color del carro, consumo, gasolineras, destinos, clima, luna, ajustes, pantalla completa |
+| `js/` | GPS, noche, widgets, calles, zonas aprendidas, escena 3D, color del carro, consumo, km con la app cerrada, gasolineras, destinos, clima, luna, ajustes, pantalla completa |
 | `img/` | Imágenes del estilo 3D: carro en cada color, ruedas, árboles, casas, fondos y suelos |
 | `svg/` | Dibujos de cada escena del estilo clásico |
 | `web/` | Manifiesto, service worker e íconos para instalarla como app |
