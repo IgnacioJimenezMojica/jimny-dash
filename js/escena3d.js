@@ -16,8 +16,9 @@
    El cielo, el sol, la luna, las nubes y la lluvia siguen siendo los
    de siempre (CSS); este lienzo va encima, transparente.
 
-   Si la pantalla no tiene WebGL, o no le da para moverlo fluido, se
-   vuelve solo al estilo "Clásico" (los dibujos en SVG).
+   Gráficos Bajo, Medio, Alto o Automático (Ajustes > Controles). El
+   Automático va bajando de nivel si la pantalla no puede, pero nunca
+   quita el 3D. Solo si no hay WebGL se queda en "Clásico" (SVG).
    ========================================================= */
 (function () {
   'use strict';
@@ -43,36 +44,46 @@
       bruma: ['#d2e9f5', 0.010], lejos: [25, 0.05], medio: [15, 0.042], lamparas: [6.9, 26, 'lamp'],
       filas: [[46, 9, 1, 0.75, ['arbA', 'arbB', 'arbC', 'palA'], 0.9, 1.25], [27, 8, 1, 0.55, ['arbB', 'arbA', 'arbuA', 'palB'], 0.8, 1.2], [15, 9, 1, 0.55, ['arbC', 'arbF', 'palA', 'arbuA', 'arbA'], 0.8, 1.1],
         [9.6, 4, 0, 1, ['alam'], 1, 1], [8.6, 58, 0.3, 1, ['senal'], 1, 1], [8.4, 2.6, 1, 0.7, ['pasA', 'pasB', 'arbuB'], 0.9, 1.4], [6.5, 4, 0, 1, ['baranda'], 1, 1, 0.55]],
-      frente: [[-1.75, 1.5, 1, 0.62, ['pasA', 'pasB'], 0.7, 1.0], [-1.55, 13, 0, 1, ['hito'], 1, 1]], trafico: 34 },
+      frente: [[-1.75, 1.5, 1, 0.62, ['pasA', 'pasB'], 0.7, 1.0], [-1.55, 13, 0, 1, ['hito'], 1, 1]] },
     alrededores: { vel: 3.6, via: 'asfalto', lado: 'pasto', borde: [-1.25, 5.5], acera: 7.3, lineas: [0, 2.3, 0, 2], tinte: [1.12, 1.1, 1.06], bache: 0.005,
       bruma: ['#cfe9f5', 0.010], lejos: [22, 0.045], medio: [13, 0.036], lamparas: [6.0, 19, 'lamp'],
       filas: [[40, 8, 1, 0.8, ['arbA', 'arbB', 'palA'], 0.9, 1.2], [22, 9, 1, 0.75, ['arbC', 'arbA', 'palB', 'casB', 'casD'], 0.85, 1.05], [9.4, 11.5, 0.12, 1, ['casA', 'casB', 'casC', 'casD', 'casA', 'casC', 'capi', 'casB', 'casD'], 1, 1],
         [8.6, 11.5, 0.05, 0.9, ['palA', 'arbF', 'palB', 'plat', 'arbB'], 0.72, 0.9, 1, 0.5], [7.9, 4, 0, 0.55, ['cerca'], 1, 1], [7.6, 3.1, 1, 0.55, ['arbuB', 'arbuA', 'pasA'], 0.8, 1.1]],
-      frente: [[-2.0, 3.4, 1, 0.30, ['arbuB'], 0.7, 0.85]], trafico: 60 },
+      frente: [] },
     ciudad: { vel: 3.3, via: 'asfalto', lado: 'acera', borde: [-1.25, 5.8], acera: 99, lineas: [0, 2.35, 0, 3], tinte: [0.93, 0.94, 0.97], bache: 0.003,
       bruma: ['#d5e6f1', 0.012], lejos: [31, 0.045], medio: [21, 0.036], lamparas: [6.3, 17, 'lamp'],
       filas: [[24, 11, 0.1, 1, ['ediD', 'ediB', 'ediA', 'ediC'], 1, 1.1], [10.2, 9.2, 0.05, 1, ['locA', 'ediC', 'locB', 'ediA', 'locC', 'ediB', 'locA', 'ediD', 'locB'], 0.92, 0.92],
         [6.9, 8.5, 0.1, 0.75, ['arbB', 'arbF', 'palB'], 0.72, 0.85, 1, 0.5], [6.8, 34, 0.1, 0.8, ['para'], 1, 1, 1, 0.25], [6.5, 12, 0.2, 0.7, ['bote'], 1, 1, 1, 0.75], [6.2, 51, 0, 1, ['sema'], 1, 1, 1, 0.1]],
-      frente: [], trafico: 17 },
+      frente: [] },
     barriada: { vel: 2.9, via: 'asfalto', lado: 'tierra', borde: [-1.25, 5.0], acera: 6.1, lineas: [0, 0, 0, 0], tinte: [1.02, 0.99, 0.94], bache: 0.011, parches: 1,
       bruma: ['#d9ebe9', 0.011], lejos: [26, 0.045], medio: [17, 0.036], lamparas: [0, 0, ''], postes: [5.7, 14],
       filas: [[21, 7.5, 0.4, 0.9, ['barB', 'barD', 'arbA', 'barC', 'palA'], 0.95, 1.1], [7.2, 8.6, 0.06, 1, ['barA', 'barB', 'barC', 'abar', 'barD', 'barA', 'barB', 'barC'], 1, 1],
         [6.6, 8.6, 0.05, 0.6, ['plat', 'arbuB', 'palB', 'arbuA'], 0.7, 0.9, 1, 0.5]],
-      frente: [], trafico: 55 },
+      frente: [] },
     tierra: { vel: 3.2, via: 'tierra', lado: 'seco', borde: [-1.5, 4.6], acera: 0, lineas: [0, 0, 0, 0], tinte: [1, 1, 1], bache: 0.022, huellas: 1, polvo: 1,
       bruma: ['#f0dfbd', 0.011], lejos: [24, 0.045], medio: [13, 0.036], lamparas: [0, 0, ''],
       filas: [[44, 11, 1, 0.6, ['secB', 'rocaC', 'cacA'], 0.9, 1.3], [25, 9, 1, 0.6, ['secB', 'matS', 'rocaC', 'cacA'], 0.8, 1.1], [13, 8, 1, 0.6, ['cacA', 'secA', 'rocaA', 'matS', 'cacB'], 0.8, 1.1],
         [8.2, 4, 0, 1, ['alamT'], 1, 1, 0.6], [7.2, 2.6, 1, 0.65, ['pasS', 'matS', 'rocaB'], 0.8, 1.2], [5.6, 4.2, 1, 0.55, ['rocaB', 'pasS'], 0.6, 1]],
-      frente: [[-1.95, 2.3, 1, 0.6, ['pasS', 'rocaB', 'pasS'], 0.6, 0.9]], trafico: 0 },
+      frente: [[-1.95, 2.3, 1, 0.6, ['pasS', 'rocaB', 'pasS'], 0.6, 0.9]] },
     montana: { vel: 2.3, via: 'grava', lado: 'pasto', borde: [-1.45, 4.3], acera: 0, lineas: [0, 0, 0, 0], tinte: [1, 1, 1], bache: 0.034, huellas: 1,
       bruma: ['#dbe9f4', 0.013], lejos: [31, 0.045], medio: [17, 0.036], lamparas: [0, 0, ''],
       filas: [[38, 4.5, 1, 0.9, ['pinA', 'pinB', 'pinA'], 0.9, 1.25], [21, 4.6, 1, 0.75, ['pinA', 'pinB', 'penC', 'pinC'], 0.85, 1.15], [11.5, 5, 1, 0.7, ['pinB', 'pinC', 'penA', 'pinA', 'penC'], 0.75, 1.05],
         [6.8, 2.8, 1, 0.75, ['penA', 'pinC', 'penB', 'pasB', 'arbuA'], 0.6, 0.95], [5.0, 3.0, 1, 0.65, ['penB', 'pasA', 'pasB'], 0.6, 1]],
-      frente: [[-1.9, 2.1, 1, 0.6, ['penB', 'pasB', 'pasA'], 0.55, 0.85]], trafico: 0 },
+      frente: [[-1.9, 2.1, 1, 0.6, ['penB', 'pasB', 'pasA'], 0.55, 0.85]] },
   };
 
   // El pasto se apaga un poco (más en la montaña) para que no quede chillón
   var BLANCO = [1, 1, 1], PASTO = { pasto0: [0.95, 0.84, 0.86], pasto1: [0.86, 0.80, 0.84] };
+
+  // ---------- Gráficos: Bajo, Medio y Alto (Ajustes > Controles) ----------
+  //   lineas: alto máximo del dibujo (el navegador lo estira a la pantalla)   lejos: hasta qué profundidad se ponen objetos
+  //   fino: texturas con el filtro bueno   anis: nitidez del piso a lo lejos   piso: 0 simple, 1 completo
+  var NIVELES = {
+    bajo: { lineas: 400, lejos: 20, fino: false, anis: 1, piso: 0, sombras: false, extra: false },
+    medio: { lineas: 576, lejos: 32, fino: false, anis: 1, piso: 1, sombras: true, extra: true },
+    alto: { lineas: 900, lejos: 99, fino: true, anis: 4, piso: 1, sombras: true, extra: true },
+  };
+  var ORDEN = ['bajo', 'medio', 'alto'], niv = NIVELES.medio;
 
   // ---------- Utilidades ----------
   function rgb(h) { return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
@@ -84,7 +95,7 @@
 
   var gl = null, listo = false, activo = false, motivo = '';
   var P = {}, T = {}, buf, datosV, nV = 0, MAXV = 9000, CAMPOS = 11;
-  var est = { d: 0, noche: 0, crep: 0, gris: 0, lluvia: 0, vel: 0, pitch: 0, sube: 0, vPitch: 0, vSube: 0, escena: null, antes: null, fundido: 1, color: null, t: 0, polvo: [], calidad: 1, faros: 0 };
+  var est = { d: 0, noche: 0, crep: 0, gris: 0, lluvia: 0, vel: 0, pitch: 0, sube: 0, vPitch: 0, vSube: 0, escena: null, antes: null, fundido: 1, color: null, t: 0, polvo: [], calidad: 1, faros: 0, nivel: 'medio', graficos: 'auto', tope: null, revisar: 0 };
   var W = 0, H = 0, S = 0, xv = 0, yh = 0, y0 = 0, xc = 0;   // tamaño, px por metro, punto de fuga, horizonte, piso
 
   // ---------- Sombreadores ----------
@@ -92,46 +103,56 @@
   var V_SPRITE = 'attribute vec2 aP;attribute vec2 aU;attribute vec4 aL;attribute vec3 aF;uniform vec2 uR;varying vec2 vU;varying vec4 vL;varying vec3 vF;' +
     'void main(){vU=aU;vL=aL;vF=aF;gl_Position=vec4(aP.x/uR.x*2.-1.,1.-aP.y/uR.y*2.,0.,1.);}';
   // vF: x = bruma, y = de qué atlas sale, z = cuánto se ven sus luces de noche
-  var F_SPRITE = PRE + 'varying vec2 vU;varying vec4 vL;varying vec3 vF;uniform sampler2D uA,uB,uAn,uBn;uniform vec3 uNiebla;uniform float uEmi;' +
-    'void main(){vec4 c;vec3 e;if(vF.y<.5){c=texture2D(uA,vU);e=texture2D(uAn,vU).rgb;}else{c=texture2D(uB,vU);e=texture2D(uBn,vU).rgb;}' +
-    'vec3 k=c.rgb*vL.rgb;k=mix(k,uNiebla*c.a,vF.x);k+=e*uEmi*vF.z*(1.-vF.x*.6)*c.a;gl_FragColor=vec4(k,c.a)*vL.a;}';
+  var MED = 'precision mediump float;\n';
+  var F_SPRITE = MED + 'varying vec2 vU;varying vec4 vL;varying vec3 vF;uniform sampler2D uA,uB,uAn,uBn;uniform vec3 uNiebla;uniform float uEmi;' +
+    'void main(){vec4 c;if(vF.y<.5)c=texture2D(uA,vU);else c=texture2D(uB,vU);' +
+    'vec3 k=c.rgb*vL.rgb;k=mix(k,uNiebla*c.a,vF.x);\n#ifdef NOCHE\nvec3 e;if(vF.y<.5)e=texture2D(uAn,vU).rgb;else e=texture2D(uBn,vU).rgb;k+=e*uEmi*vF.z*(1.-vF.x*.6)*c.a;\n#endif\ngl_FragColor=vec4(k,c.a)*vL.a;}';
   // Tira del fondo (montañas, edificios lejanos): se repite a lo ancho
-  var F_TIRA = PRE + 'varying vec2 vU;varying vec4 vL;varying vec3 vF;uniform sampler2D uA,uAn;uniform vec3 uNiebla;uniform float uEmi;uniform float uBase;' +
-    'void main(){vec4 c=texture2D(uA,vU);float f=clamp(vF.x+(1.-vF.y)*vF.z,0.,1.);vec3 k=mix(c.rgb*vL.rgb,uNiebla*c.a,f);k+=texture2D(uAn,vU).rgb*uEmi*c.a*(1.-f*.5);gl_FragColor=vec4(k,c.a)*vL.a*smoothstep(0.,uBase,vF.y);}';
+  var F_TIRA = MED + 'varying vec2 vU;varying vec4 vL;varying vec3 vF;uniform sampler2D uA,uAn;uniform vec3 uNiebla;uniform float uEmi;uniform float uBase;' +
+    'void main(){vec4 c=texture2D(uA,vU);float f=clamp(vF.x+(1.-vF.y)*vF.z,0.,1.);vec3 k=mix(c.rgb*vL.rgb,uNiebla*c.a,f);\n#ifdef NOCHE\nk+=texture2D(uAn,vU).rgb*uEmi*c.a*(1.-f*.5);\n#endif\ngl_FragColor=vec4(k,c.a)*vL.a*smoothstep(0.,uBase,vF.y);}';
   // Brillos y polvo: mancha suave sin imagen
-  var F_BRILLO = PRE + 'varying vec2 vU;varying vec4 vL;varying vec3 vF;void main(){float a;' +
+  var F_BRILLO = MED + 'varying vec2 vU;varying vec4 vL;varying vec3 vF;void main(){float a;' +
     'if(vF.x<.5){float r=length(vU);a=max(0.,1.-r);a=a*a*(vF.y>.5?1.:(1.+2.*pow(max(0.,1.-r*3.),2.)));}' +                               // redondo
     'else{float x=vU.x,y=vU.y/(.06+x*1.0);a=max(0.,1.-abs(y));a=a*a*(1.-x)*(1.-x)*smoothstep(0.,.03,x);}' +                                     // haz de faro
     'gl_FragColor=vec4(vL.rgb*vL.a*a,vF.y*vL.a*a);}';
   // Piso: de cada punto de la pantalla se saca dónde cae en el plano, en metros
   var V_PISO = 'attribute vec2 aP;uniform vec2 uR;varying vec2 vP;void main(){vP=aP;gl_Position=vec4(aP.x/uR.x*2.-1.,1.-aP.y/uR.y*2.,0.,1.);}';
-  var F_PISO = PRE + 'varying vec2 vP;uniform sampler2D uVia,uLado,uAcera;uniform vec4 uC;uniform vec4 uG;uniform vec2 uBorde;uniform float uAceraZ;uniform vec4 uLin;uniform vec3 uTinte;uniform vec3 uTinteL;' +
-    'uniform vec3 uAmb;uniform vec3 uNiebla;uniform float uDens;uniform float uAlfa;uniform float uFaros;uniform vec4 uLamp;uniform float uHuella;uniform float uParche;uniform float uMojado;uniform float uCarro;' +
-    'float bor(float d,float a){return clamp(d/a+.5,0.,1.);}' +
-    'float haz(float dx,float dz){float a=abs(dz-dx*.03)/(.35+dx*.42);return dx<0.?0.:smoothstep(1.,.12,a)*smoothstep(.15,2.2,dx)*exp(-dx*.13);}' +
-    'void main(){float k=(vP.y-uC.y)/(uG.x*uC.z);k=max(k,.004);float Z=uG.y/k,z=Z-uG.y;float xr=(vP.x-uC.x)/(k*uC.z)+uG.z;float x=xr+uG.w;' +       // xr: respecto al carro
-    'float az=Z*Z/(uG.y*uG.x*uC.z),ax=1./(k*uC.z);vec2 q=vec2(x,z);' +
-    'vec3 lado=texture2D(uLado,q/3.6).rgb;vec3 l2=texture2D(uLado,q/23.).rgb;lado*=.55+.45*l2/max(.05,dot(l2,vec3(.333)))*1.;lado=mix(lado,texture2D(uLado,q/14.).rgb,smoothstep(10.,45.,z)*.6)*uTinteL;' +
-    'float on=(uLin.w<.5||uHuella>.5)?(texture2D(uLado,q/5.).g-.5)*1.1:0.;' +
-    'vec3 via=texture2D(uVia,q/3.2).rgb*uTinte;float m=texture2D(uVia,q/17.).g;via*=.72+.60*m;' +
-    // roderas: más lisas y claras donde pisan las llantas
-    'float r1=exp(-pow((z-.1)/.34,2.))+exp(-pow((z-1.5)/.34,2.));float r2=exp(-pow((z-2.9)/.34,2.))+exp(-pow((z-4.3)/.34,2.));' +
-    'if(uHuella>.5){via*=1.+.13*r1+.08*r2;float s=sin(x*20.+z*7.);via*=1.-.07*r1*smoothstep(-.1,.8,s)*smoothstep(26.,8.,z);}else via*=1.-.07*(r1+r2);' +
-    'if(uParche>.5){vec2 c=floor(q/vec2(6.3,2.1));vec2 h=fract(sin(vec2(dot(c,vec2(12.9,78.2)),dot(c,vec2(39.3,11.1))))*43758.5);vec2 f=fract(q/vec2(6.3,2.1));vec2 b=abs(f-.5-(h-.5)*.3)-vec2(.07+.09*h.x,.16+.10*h.y);float p=step(.45,h.x)*(1.-bor(max(b.x*6.3,b.y*2.1),.03+ax));via*=1.-.20*p;}' +
-    // líneas pintadas
-    'float g=texture2D(uVia,q/1.7).g;float gas=.70+.45*g;' +
-    'if(uLin.w>.5){float an=.06;float bl=0.;if(uLin.w<1.5){bl=max(1.-bor(abs(z-uLin.x)-an,az),1.-bor(abs(z-uLin.z)-an,az));}' +
-    'float fr=abs(fract(x/8.)-.5)*8.;float ra=1.-bor(fr-1.55,ax*1.5);float ce=0.;if(uLin.w<2.5)ce=(1.-bor(abs(z-uLin.y)-an,az))*ra;else ce=max(1.-bor(abs(z-uLin.y-.11)-.045,az),1.-bor(abs(z-uLin.y+.11)-.045,az));' +
-    'via=mix(via,vec3(.93,.93,.90)*gas,clamp(bl,0.,1.)*.9);via=mix(via,(uLin.w>1.5&&uLin.w<2.5)?vec3(.93,.93,.90)*gas:vec3(.98,.76,.16)*gas,clamp(ce,0.,1.)*.92);}' +
-    'float zz=z+on*.8;float en=bor(zz-uBorde.x,az+.02)*(1.-bor(zz-uBorde.y,az+.02));vec3 c=mix(lado,via,en);' +
-    'if(uHuella<.5&&uAceraZ<.5){float tr=bor(z-uBorde.y,az)*(1.-smoothstep(uBorde.y,uBorde.y+.9,z+on))+(1.-bor(z-uBorde.x,az))*smoothstep(uBorde.x-.5,uBorde.x,z+on);c=mix(c,texture2D(uVia,q/2.1).rgb*vec3(1.22,1.12,.95),tr*.75);}' +
-    'if(uAceraZ>.5){vec3 ac=texture2D(uAcera,q/2.4).rgb;float fa=bor(z-uBorde.y,az)*(1.-bor(z-uAceraZ,az));float na=1.-bor(z-uBorde.x,az);c=mix(c,ac,max(fa,na));' +
-    'float cu=bor(z-uBorde.y,az)*(1.-bor(z-uBorde.y-.16,az))+(1.-bor(z-uBorde.x,az))*bor(z-uBorde.x+.16,az);c=mix(c,vec3(.80,.79,.75),cu);float so=(1.-bor(z-uBorde.y,az))*bor(z-uBorde.y+.13,az);c*=1.-.45*so;}' +
-    'c*=1.-.32*uMojado*en;' +
-    'vec3 luz=uAmb;float ld=xr-1.56;luz+=uFaros*vec3(1.,.90,.70)*(haz(ld,z-.33)+haz(ld,z-1.27))*1.05;luz+=uFaros*vec3(.9,.08,.04)*.30*exp(-pow((xr+2.4)/.9,2.)-pow((z-.8)/1.1,2.));' +
-    'if(uLamp.y>0.){float lx=mod(x-uLamp.w+uLamp.y*.5,uLamp.y)-uLamp.y*.5;vec2 w=vec2(lx,z-uLamp.x+1.9)/vec2(4.6,3.4);luz+=uLamp.z*vec3(1.,.80,.52)*.95/(1.+pow(dot(w,w),1.5)*2.2);}' +
-    'c*=luz;c+=uMojado*en*uNiebla*.16*smoothstep(0.,14.,z);float f=1.-exp(-max(0.,z-3.)*uDens);c=mix(c,uNiebla,f);gl_FragColor=vec4(c,1.)*uAlfa*smoothstep(0.,2.5,vP.y-uC.y);}';
+  // Se arma por partes para no calcular lo que no se ve. El piso se dibuja en franjas (a cada altura de la
+  // pantalla le toca una sola profundidad): LADO (pasto, tierra o acera), BORDE (donde se juntan) y VIA (solo calle).
+  function F_PISO(o) {
+    var via = o.parte !== 'lado', lado = o.parte !== 'via', fin = o.fino;
+    return PRE + 'varying vec2 vP;uniform sampler2D uVia,uLado,uAcera;uniform vec4 uC;uniform vec4 uG;uniform vec2 uBorde;uniform float uAceraZ;uniform vec4 uLin;uniform vec3 uTinte;uniform vec3 uTinteL;' +
+      'uniform vec3 uAmb;uniform vec3 uNiebla;uniform float uDens;uniform float uAlfa;uniform float uFaros;uniform vec4 uLamp;uniform float uMojado;' +
+      'float bor(float d,float a){return clamp(d/a+.5,0.,1.);}' +
+      (o.noche ? 'float haz(float dx,float dz){float a=abs(dz-dx*.03)/(.35+dx*.42);return dx<0.?0.:smoothstep(1.,.12,a)*smoothstep(.15,2.2,dx)*exp(-dx*.13);}' : '') +
+      'void main(){float k=max((vP.y-uC.y)/(uG.x*uC.z),.004);float Z=uG.y/k,z=Z-uG.y;float xr=(vP.x-uC.x)/(k*uC.z)+uG.z;float x=xr+uG.w;' +       // xr: respecto al carro
+      'float az=Z*Z/(uG.y*uG.x*uC.z),ax=1./(k*uC.z);vec2 q=vec2(x,z);vec3 c;' +
+      (lado && !(o.aceraSola) ? 'vec3 lado=texture2D(uLado,q/3.6).rgb;' + (fin ? 'vec3 l2=texture2D(uLado,q/23.).rgb;lado*=.55+.45*l2/max(.05,dot(l2,vec3(.333)));lado=mix(lado,texture2D(uLado,q/14.).rgb,smoothstep(10.,45.,z)*.6);' : '') + 'lado*=uTinteL;c=lado;' : '') +
+      (o.acera && lado ? 'vec3 ac=texture2D(uAcera,q/2.4).rgb;' + (o.aceraSola ? 'c=ac;' : '') : '') +
+      (via ? 'vec3 via=texture2D(uVia,q/3.2).rgb*uTinte;float g=via.g;' + (fin ? 'float m=texture2D(uVia,q/17.).g;via*=.72+.60*m;' : '') +
+        // roderas: más lisas y claras donde pisan las llantas
+        'float r1=exp(-pow((z-.1)/.34,2.))+exp(-pow((z-1.5)/.34,2.));' +
+        (o.huellas ? 'via*=1.+.13*r1;' + (fin ? 'via*=1.-.07*r1*smoothstep(-.1,.8,sin(x*20.+z*7.))*smoothstep(26.,8.,z);' : '') : 'via*=1.-.07*r1;') +
+        (o.parches && fin ? 'vec2 cc=floor(q/vec2(6.3,2.1));vec2 h=fract(sin(vec2(dot(cc,vec2(12.9,78.2)),dot(cc,vec2(39.3,11.1))))*43758.5);vec2 fp=fract(q/vec2(6.3,2.1));vec2 b=abs(fp-.5-(h-.5)*.3)-vec2(.07+.09*h.x,.16+.10*h.y);via*=1.-.20*step(.45,h.x)*(1.-bor(max(b.x*6.3,b.y*2.1),.03+ax));' : '') +
+        // líneas pintadas
+        (o.lineas ? 'float gas=.70+.75*g;' +
+          (o.lineas === 1 ? 'float bl=max(1.-bor(abs(z-uLin.x)-.06,az),1.-bor(abs(z-uLin.z)-.06,az));via=mix(via,vec3(.93,.93,.90)*gas,bl*.9);' : '') +
+          (o.lineas < 3 ? 'float ce=(1.-bor(abs(z-uLin.y)-.06,az))*(1.-bor(abs(fract(x/8.)-.5)*8.-1.55,ax*1.5));' : 'float ce=max(1.-bor(abs(z-uLin.y-.11)-.045,az),1.-bor(abs(z-uLin.y+.11)-.045,az));') +
+          'via=mix(via,' + (o.lineas === 2 ? 'vec3(.93,.93,.90)' : 'vec3(.98,.76,.16)') + '*gas,ce*.92);' : '') +
+        'via*=1.-.32*uMojado;' + (lado ? '' : 'c=via;') : '') +
+      (o.parte === 'borde' ? (o.acera ? '' : 'float on=(lado.g-.5)*1.1;') +
+        'float zz=z' + (o.acera ? '' : '+on*.8') + ';float en=bor(zz-uBorde.x,az+.02)*(1.-bor(zz-uBorde.y,az+.02));c=mix(c,via,en);' +
+        (o.acera ? 'float fa=bor(z-uBorde.y,az)*(1.-bor(z-uAceraZ,az));float na=1.-bor(z-uBorde.x,az);c=mix(c,ac,max(fa,na));' +
+          'float cu=bor(z-uBorde.y,az)*(1.-bor(z-uBorde.y-.16,az))+(1.-bor(z-uBorde.x,az))*bor(z-uBorde.x+.16,az);c=mix(c,vec3(.80,.79,.75),cu);c*=1.-.45*(1.-bor(z-uBorde.y,az))*bor(z-uBorde.y+.13,az);' :
+          (o.huellas ? '' : 'float tr=bor(z-uBorde.y,az)*(1.-smoothstep(uBorde.y,uBorde.y+.9,z+on))+(1.-bor(z-uBorde.x,az))*smoothstep(uBorde.x-.5,uBorde.x,z+on);c=mix(c,via*vec3(1.22,1.12,.95),tr*.75);')) : '') +
+      'vec3 luz=uAmb;' +
+      (o.noche ? 'float ld=xr-1.56;luz+=uFaros*vec3(1.,.90,.70)*(haz(ld,z-.33)+haz(ld,z-1.27))*1.05;luz+=uFaros*vec3(.9,.08,.04)*.30*exp(-pow((xr+2.4)/.9,2.)-pow((z-.8)/1.1,2.));' +
+        (o.lamparas ? 'float lx=mod(x-uLamp.w+uLamp.y*.5,uLamp.y)-uLamp.y*.5;vec2 w=vec2(lx,z-uLamp.x+1.9)/vec2(4.6,3.4);luz+=uLamp.z*vec3(1.,.80,.52)*.95/(1.+pow(dot(w,w),1.5)*2.2);' : '') : '') +
+      'c*=luz;' + (o.parte === 'via' ? 'c+=uMojado*uNiebla*.16*smoothstep(0.,14.,z);' : '') +
+      'float f=1.-exp(-max(0.,z-3.)*uDens);c=mix(c,uNiebla,f);gl_FragColor=vec4(c,1.)*uAlfa' + (o.parte === 'lado' ? '*smoothstep(0.,2.5,vP.y-uC.y)' : '') + ';}';
+  }
 
+  var ATRIB = ['aP', 'aU', 'aL', 'aF'], U_PISO = ['uR', 'uVia', 'uLado', 'uAcera', 'uC', 'uG', 'uBorde', 'uAceraZ', 'uLin', 'uTinte', 'uTinteL', 'uAmb', 'uNiebla', 'uDens', 'uAlfa', 'uFaros', 'uLamp', 'uMojado'];
   function programa(v, f, un, at) {
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
     var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f));
@@ -155,14 +176,17 @@
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !o.opaca);
         try { gl.texImage2D(gl.TEXTURE_2D, 0, o.opaca ? gl.RGB : gl.RGBA, o.opaca ? gl.RGB : gl.RGBA, gl.UNSIGNED_BYTE, im); } catch (e) { mal(e); return; }
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, o.repS ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, o.repT ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
-        if (aniso && o.repT) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-        T[n] = t; bien(t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
+        t.repite = !!o.repT; filtrar(t); T[n] = t; bien(t);
       };
       im.onerror = function () { delete cargas[n]; mal(new Error('no cargó ' + n)); };
       im.src = direccion(n);
     });
     return cargas[n];
+  }
+  function filtrar(t) {   // con la textura ya puesta
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, niv.fino ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_NEAREST);
+    if (aniso && t.repite) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(niv.anis, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   }
   function borrarTextura(n) { if (T[n]) { gl.deleteTexture(T[n]); delete T[n]; } }
   function negra() { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); return t; }
@@ -172,6 +196,7 @@
     if (c.acera) l.push(textura('suelo-acera', { opaca: true, repS: true, repT: true }));
     if (D3.noche[e]) l.push(textura(e + '-n', { opaca: true }));
     if (D3.noche[e + '-fondo']) l.push(textura(e + '-fondo-n', { opaca: true, repS: true }));
+    (c.acera ? ['acera', 'borde', 'via', 'lado'] : ['lado', 'borde', 'via']).forEach(function (q) { programaPiso(c, q, est.noche > 0.02 || marcado('luz-noche') || (marcado('luz-auto') && raiz.classList.contains('luz-noche'))); });
     return Promise.all(l);
   }
   // Solo se quedan en memoria la escena actual y la anterior (cada una pesa unos MB en la pantalla)
@@ -196,13 +221,22 @@
     var c = Math.cos(an), n = Math.sin(an), q = [[x0, yt, u0, v0], [x1, yt, u1, v0], [x0, yb, u0, v1], [x1, yb, u1, v1]].map(function (p) { var dx = p[0] - px, dy = p[1] - py; return [px + dx * c - dy * n, py + dx * n + dy * c, p[2], p[3]]; });
     [0, 1, 2, 1, 3, 2].forEach(function (i) { vert(q[i][0], q[i][1], q[i][2], q[i][3], l, a, f, s, e); });
   }
+  // Todo el cuadro se anota primero en una cola: los vértices se suben UNA vez y luego se dibuja. Subirlos a pedazos
+  // obliga a las tarjetas gráficas de tablet a copiar el búfer cada vez, y era de lo que más frenaba.
+  var cola = [], desde = 0;
+  function hacer(f) { cola.push(f); }
   function soltar(pr) {
-    if (!nV) return;
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, datosV.subarray(0, nV * CAMPOS));
-    if (pr) gl.useProgram(pr.p);
-    gl.drawArrays(gl.TRIANGLES, 0, nV); nV = 0;
+    if (nV === desde) return;
+    var a = desde, n = nV - desde; desde = nV;
+    hacer(function () { if (pr) gl.useProgram(pr.p); gl.drawArrays(gl.TRIANGLES, a, n); });
+  }
+  function despachar() {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, datosV.subarray(0, Math.max(1, nV) * CAMPOS), gl.STREAM_DRAW);
+    for (var i = 0; i < cola.length; i++) cola[i]();
+    cola.length = 0; nV = desde = 0;
   }
   function unir(i, t) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }
+  function mezclar(luz) { hacer(function () { gl.blendFunc(gl.ONE, luz ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); }); }
 
   // ---------- Perspectiva ----------
   // x: metros respecto al centro del carro
@@ -211,13 +245,15 @@
   function py(y, k) { return yh + (CAM_ALTO - y) * k * S; }
 
   function medir() {
-    var w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return;
-    // Nunca más de 900 líneas: en pantallas chicas no se nota y ahorra bastante
-    var r = Math.min(window.devicePixelRatio || 1, 900 / h, 1.5) * est.calidad;
+    if (!est.ancho || --est.revisar < 0) { est.ancho = lienzo.clientWidth; est.alto = lienzo.clientHeight; est.revisar = 120; }
+    var w = est.ancho, h = est.alto; if (!w || !h) return;
+    var r = Math.min(window.devicePixelRatio || 1, niv.lineas / h, 1.5) * est.calidad;
     W = Math.max(2, Math.round(w * r)); H = Math.max(2, Math.round(h * r));
     if (lienzo.width !== W || lienzo.height !== H) { lienzo.width = W; lienzo.height = H; }
     S = H * ESCALA; xc = W * 0.45; y0 = H * (1 - PISO); yh = y0 - CAM_ALTO * S; xv = xc + CAM_X * S;
   }
+
+  window.addEventListener('resize', function () { est.ancho = 0; });
 
   // ---------- Luz del momento ----------
   function marcado(id) { var e = document.getElementById(id); return !!(e && e.checked); }
@@ -250,8 +286,8 @@
     var m = D3.piezas[n]; if (!m) return;
     if (soloSombras) {
       if (SIN_SOMBRA[n] || z > 30) return;
-      var ks = kDe(z), an = m[2] / m[4] * esc, fl = n === 'lamp' || n === 'poste' || n === 'sema' || n === 'hito' || n === 'senal', es = /^car[A-C]$/.test(n), cx = (m[2] / 2 - m[5]) / m[4] * esc, rx = (fl ? 0.55 : es ? an * 0.50 : an * 0.52) * ks * S, dz = es ? 0.9 : fl ? 0.1 : Math.min(2.2, an * 0.28), k2 = kDe(z + dz);
-      brillo(px(x + (fl ? 0 : cx) - (es ? 0.1 : dz * 0.5), k2), py(0, k2), rx, [0, 0, 0], (es ? 0.95 : fl ? 0.45 : 0.62) * a * (1 - 0.45 * est.noche) * (1 - 0.35 * est.gris), 1, Math.max(2, (py(0, kDe(z - (es ? 0.35 : 0.3))) - py(0, kDe(z + dz * 2.1))) * (fl ? 0.8 : 0.62)));
+      var ks = kDe(z), an = m[2] / m[4] * esc, fl = n === 'lamp' || n === 'poste' || n === 'sema' || n === 'hito' || n === 'senal', cx = (m[2] / 2 - m[5]) / m[4] * esc, rx = (fl ? 0.55 : an * 0.52) * ks * S, dz = fl ? 0.1 : Math.min(2.2, an * 0.28), k2 = kDe(z + dz);
+      brillo(px(x + (fl ? 0 : cx) - dz * 0.5, k2), py(0, k2), rx, [0, 0, 0], (fl ? 0.45 : 0.62) * a * (1 - 0.45 * est.noche) * (1 - 0.35 * est.gris), 1, Math.max(2, (py(0, kDe(z - 0.3)) - py(0, kDe(z + dz * 2.1))) * (fl ? 0.8 : 0.62)));
       return;
     }
     var k = kDe(z), q = k * S / m[4] * esc, x0 = px(x, k) - m[5] * q, yb = py(0, k) + m[6] * q, w = m[2] * q, h = m[3] * q;
@@ -267,6 +303,7 @@
     for (var i = i0; i <= i1; i++) fn(i, (i + (corr || 0)) * paso - est.d);
   }
   function fila(f, j, c, L, a) {
+    if (f[0] > niv.lejos) return;
     recorrer(f[0], f[1], 9, function (i, x) {
       if (azar(i, j + 3) > f[3]) return;
       if (f[7] !== undefined && f[7] < 1 && ruido((x + est.d) / 60, j + 40) * 0.5 + 0.5 > f[7]) return;   // tramos sin baranda o cerca
@@ -279,14 +316,19 @@
     var h = H * alto / 100, w = h * 8, u0 = (est.d * vel * S) / w, yb = yh + H * sube, v0 = r * 0.5 + 0.004, v1 = (r + 1) * 0.5 - 0.004, f = r ? 0.24 : 0.42, g = r ? 0.30 : 0.42;
     u0 -= Math.floor(u0); f += (1 - f) * est.gris * 0.35; var l = [L.amb, L.amb];
     vert(0, yb - h, u0, v0, l[0], a, f, 1, g); vert(W, yb - h, u0 + W / w, v0, l[0], a, f, 1, g); vert(0, yb, u0, v1, l[0], a, f, 0, g); vert(W, yb - h, u0 + W / w, v0, l[0], a, f, 1, g); vert(W, yb, u0 + W / w, v1, l[0], a, f, 0, g); vert(0, yb, u0, v1, l[0], a, f, 0, g);
-    var p = P.tira; gl.useProgram(p.p); unir(0, T[e + '-fondo']); unir(1, T[e + '-fondo-n'] || T.negra); gl.uniform2f(p.uR, W, H); gl.uniform3fv(p.uNiebla, L.bruma); gl.uniform1f(p.uEmi, L.emi); gl.uniform1f(p.uBase, r ? 0.20 : 0.06); gl.uniform1i(p.uA, 0); gl.uniform1i(p.uAn, 1); soltar();
+    var p = L.emi > 0.02 && T[e + '-fondo-n'] ? P.tiraN : P.tira, base = r ? 0.20 : 0.06, t = T[e + '-fondo'], tn = T[e + '-fondo-n'] || T.negra;
+    hacer(function () { gl.useProgram(p.p); unir(0, t); if (p === P.tiraN) { unir(1, tn); gl.uniform1i(p.uAn, 1); gl.uniform1f(p.uEmi, L.emi); } gl.uniform2f(p.uR, W, H); gl.uniform3fv(p.uNiebla, L.bruma); gl.uniform1f(p.uBase, base); gl.uniform1i(p.uA, 0); }); soltar();
   }
   function usarSprites(e, L) {
-    var p = P.sprite; gl.useProgram(p.p); unir(0, T.comun); unir(1, T[e]); unir(2, T['comun-n'] || T.negra); unir(3, T[e + '-n'] || T.negra);
-    gl.uniform1i(p.uA, 0); gl.uniform1i(p.uB, 1); gl.uniform1i(p.uAn, 2); gl.uniform1i(p.uBn, 3); gl.uniform2f(p.uR, W, H); gl.uniform3fv(p.uNiebla, L.bruma); gl.uniform1f(p.uEmi, 1);
+    var p = L.emi > 0.02 ? P.spriteN : P.sprite, tb = T[e], na = T['comun-n'] || T.negra, nb = T[e + '-n'] || T.negra;
+    hacer(function () {
+      gl.useProgram(p.p); unir(0, T.comun); unir(1, tb); gl.uniform1i(p.uA, 0); gl.uniform1i(p.uB, 1); gl.uniform2f(p.uR, W, H); gl.uniform3fv(p.uNiebla, L.bruma);
+      if (p === P.spriteN) { unir(2, na); unir(3, nb); gl.uniform1i(p.uAn, 2); gl.uniform1i(p.uBn, 3); gl.uniform1f(p.uEmi, 1); }
+    });
+    return p;
   }
   function brillo(x, y, r, col, a, solido, ry) { var q = ry || r; cuadro(x - r, y - q, x + r, y + q, -1, -1, 1, 1, col, a, 0, solido ? 1 : 0, 0); }
-  function soltarBrillos() { gl.useProgram(P.brillo.p); gl.uniform2f(P.brillo.uR, W, H); soltar(); }
+  function soltarBrillos() { hacer(function () { gl.useProgram(P.brillo.p); gl.uniform2f(P.brillo.uR, W, H); }); soltar(); }
 
   // Cables colgando entre los postes de la barriada
   function cables(c, L, a) {
@@ -301,38 +343,42 @@
     });
   }
 
+  var pisos = {};
+  function programaPiso(c, parte, noche) {
+    var sola = c.acera && parte === 'acera', o = { parte: sola ? 'lado' : parte, aceraSola: sola, noche: noche, fino: !!niv.piso, acera: c.acera && parte !== 'lado' && parte !== 'via', lineas: parte === 'lado' || sola ? 0 : c.lineas[3], huellas: !!c.huellas, parches: !!c.parches, lamparas: !!c.lamparas[1] };
+    var k = JSON.stringify(o); if (!pisos[k]) pisos[k] = programa(V_PISO, F_PISO(o), U_PISO, ATRIB);
+    return pisos[k];
+  }
   function piso(c, L, a) {
-    var p = P.piso; gl.useProgram(p.p); unir(0, T['suelo-' + c.via]); unir(1, T['suelo-' + c.lado]); unir(2, c.acera ? T['suelo-acera'] : T.negra);
-    gl.uniform1i(p.uVia, 0); gl.uniform1i(p.uLado, 1); gl.uniform1i(p.uAcera, 2); gl.uniform2f(p.uR, W, H);
     // La posición se pasa recortada para no perder precisión; 6854,4 es múltiplo de todos los dibujos que se repiten
-    var d = est.d % 6854.4; gl.uniform4f(p.uC, xv, yh, S, 0); gl.uniform4f(p.uG, CAM_ALTO, CAM_DIST, CAM_X, d);
-    gl.uniform2f(p.uBorde, c.borde[0], c.borde[1]); gl.uniform1f(p.uAceraZ, c.acera); gl.uniform4fv(p.uLin, c.lineas); gl.uniform3fv(p.uTinte, c.tinte); gl.uniform3fv(p.uTinteL, PASTO[c.lado + (c.huellas ? 1 : 0)] || BLANCO); gl.uniform3fv(p.uAmb, L.amb); gl.uniform3fv(p.uNiebla, L.bruma);
-    gl.uniform1f(p.uDens, L.dens); gl.uniform1f(p.uAlfa, a); gl.uniform1f(p.uFaros, est.faros * est.noche); var lp = c.lamparas[1]; gl.uniform4f(p.uLamp, c.lamparas[0], lp, est.noche, lp ? d - (est.d - Math.round(est.d / lp) * lp) : 0);
-    gl.uniform1f(p.uHuella, c.huellas ? 1 : 0); gl.uniform1f(p.uParche, c.parches ? 1 : 0); gl.uniform1f(p.uMojado, est.lluvia);
-    [[0, yh], [W, yh], [0, H], [W, yh], [W, H], [0, H]].forEach(function (q) { vert(q[0], q[1], 0, 0, [0, 0, 0], 0, 0, 0, 0); }); soltar();
+    var d = est.d % 6854.4, lp = c.lamparas[1], noche = est.noche > 0.02, desf = lp ? d - (est.d - Math.round(est.d / lp) * lp) : 0, bx = c.borde[0], by = c.borde[1], ac = !!c.acera;
+    // Franjas, de lejos a cerca: [parte, hasta qué profundidad llega]
+    var fr = ac ? [['lado', c.acera], ['acera', by + 0.25], ['borde', by - 0.25], ['via', bx + 0.25], ['borde', bx - 0.25], ['acera', -7]] : [['lado', by + 1.45], ['borde', by - 0.5], ['via', bx + 0.5], ['borde', bx - 1.05], ['lado', -7]];
+    var arriba = yh;
+    fr.forEach(function (f) {
+      var y = f[1] >= 90 ? yh : Math.min(H, Math.round(py(0, kDe(f[1])))), y1 = arriba; if (y <= y1) return; arriba = y;
+      var p = programaPiso(c, f[0], noche);
+      hacer(function () {
+        gl.useProgram(p.p); unir(0, T['suelo-' + c.via]); unir(1, T['suelo-' + c.lado]); if (ac) unir(2, T['suelo-acera']);
+        gl.uniform1i(p.uVia, 0); gl.uniform1i(p.uLado, 1); gl.uniform1i(p.uAcera, 2); gl.uniform2f(p.uR, W, H); gl.uniform4f(p.uC, xv, yh, S, 0); gl.uniform4f(p.uG, CAM_ALTO, CAM_DIST, CAM_X, d);
+        gl.uniform2f(p.uBorde, bx, by); gl.uniform1f(p.uAceraZ, c.acera); gl.uniform4fv(p.uLin, c.lineas); gl.uniform3fv(p.uTinte, c.tinte); gl.uniform3fv(p.uTinteL, PASTO[c.lado + (c.huellas ? 1 : 0)] || BLANCO); gl.uniform3fv(p.uAmb, L.amb); gl.uniform3fv(p.uNiebla, L.bruma);
+        gl.uniform1f(p.uDens, L.dens); gl.uniform1f(p.uAlfa, a); gl.uniform1f(p.uFaros, est.faros * est.noche); gl.uniform4f(p.uLamp, c.lamparas[0], lp, est.noche, desf); gl.uniform1f(p.uMojado, est.lluvia);
+      });
+      vert(0, y1, 0, 0, L.amb, 0, 0, 0, 0); vert(W, y1, 0, 0, L.amb, 0, 0, 0, 0); vert(0, y, 0, 0, L.amb, 0, 0, 0, 0); vert(W, y1, 0, 0, L.amb, 0, 0, 0, 0); vert(W, y, 0, 0, L.amb, 0, 0, 0, 0); vert(0, y, 0, 0, L.amb, 0, 0, 0, 0); soltar();
+    });
   }
 
-  // Carros que vienen por el otro carril
-  var trafico = [];
-  function moverTrafico(c, dt) {
-    var v = c.vel, izq = CAM_X + (0 - xv) / (kDe(3.2) * S) - 7, der = CAM_X + (W - xv) / (kDe(3.2) * S) + 7;
-    trafico = trafico.filter(function (t) { t.x -= (est.vel + v * 0.85) * dt; return t.x > izq; });
-    est.prox = (est.prox === undefined ? 6 : est.prox) - (est.vel + v * 0.85) * dt;
-    if (c.trafico && est.prox <= 0) { trafico.push({ x: der, n: ['carA', 'carB', 'carC'][Math.floor(Math.random() * 3)] }); est.prox = c.trafico * (0.5 + Math.random() * 1.3); }
-  }
-
-  function escena(e, a, conTrafico) {
-    var c = ESCENAS[e], L = luces(c); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  function escena(e, a) {
+    var c = ESCENAS[e], L = luces(c); mezclar(0);
     tira(e, 0, c.lejos[0], c.lejos[1] * 0.25, 1, L, a, 0.012);
     piso(c, L, a); tira(e, 1, c.medio[0], c.medio[1], 1, L, a, 0.030);
     // sombras de los árboles y casas, luego los objetos de atrás hacia adelante
     var lam = c.lamparas, pue = false, pos = false;
-    soloSombras = true; c.filas.forEach(function (f, j) { fila(f, j, c, L, a); });
+    if (niv.sombras) { soloSombras = true; c.filas.forEach(function (f, j) { fila(f, j, c, L, a); });
     if (lam[1]) recorrer(lam[0], lam[1], 6, function (i, x) { pieza(lam[2], x, lam[0], 1, c, L, a, 0); });
     if (c.postes) recorrer(c.postes[0], c.postes[1], 6, function (i, x) { pieza('poste', x, c.postes[0], 1, c, L, a, 0); });
-    if (conTrafico) trafico.forEach(function (t) { pieza(t.n, t.x, 3.1, 1, c, L, a, 0); });
-    soloSombras = false; soltarBrillos();
-    usarSprites(e, L);
+    soloSombras = false; soltarBrillos(); }
+    var ps = usarSprites(e, L);
     c.filas.forEach(function (f, j) {
       if (lam[1] && !pue && f[0] < lam[0]) { pue = true; recorrer(lam[0], lam[1], 6, function (i, x) { pieza(lam[2], x, lam[0], 1, c, L, a, 0); }); }
       if (c.postes && !pos && f[0] < c.postes[0]) { pos = true; postes(); }
@@ -341,12 +387,10 @@
     function postes() { recorrer(c.postes[0], c.postes[1], 6, function (i, x) { pieza('poste', x, c.postes[0], 1, c, L, a, 0); }); cables(c, L, a); }
     if (lam[1] && !pue) recorrer(lam[0], lam[1], 6, function (i, x) { pieza(lam[2], x, lam[0], 1, c, L, a, 0); });
     if (c.postes && !pos) postes();
-    if (conTrafico) trafico.forEach(function (t) { pieza(t.n, t.x, 3.1, 1, c, L, a, 0); });
-    soltar(P.sprite);
+    soltar(ps);
     if (est.noche > 0.02) {   // resplandor de los postes y de los faros que vienen
-      gl.blendFunc(gl.ONE, gl.ONE);
+      mezclar(1);
       if (lam[1]) recorrer(lam[0], lam[1], 6, function (i, x) { var k = kDe(lam[0] - 1.88), X = px(x, k), Y = py(7.5, k); brillo(X, Y, 0.95 * k * S, [1, 0.80, 0.52], 0.55 * est.noche * a); });
-      if (conTrafico) trafico.forEach(function (t) { var k = kDe(3.25), X = px(t.x - 2.05, k), Y = py(0.70, k); brillo(X, Y, 0.62 * k * S, [1, 0.93, 0.78], 0.85 * est.noche * a); brillo(X - 1.6 * k * S, py(0, kDe(3.4)), 1.9 * k * S, [1, 0.9, 0.7], 0.20 * est.noche * a, 0, 0.22 * k * S); });
       soltarBrillos();
     }
     return L;
@@ -357,21 +401,22 @@
     var u = S, X = xc, k1 = est.noche, l = [L.amb[0], L.amb[1], L.amb[2]], i;
     // De noche la carrocería no se pierde: le llega algo de la luna y de los postes que pasa
     l = mez3(l, [0.27, 0.30, 0.40], k1); if (c.lamparas[1] && k1 > 0.02) { var q = luzEn(0.4, 1.2, c, L); l = [l[0] + (q[0] - L.amb[0]) * 0.75, l[1] + (q[1] - L.amb[1]) * 0.75, l[2] + (q[2] - L.amb[2]) * 0.75]; }
-    var p = P.sprite; gl.useProgram(p.p); gl.uniform1f(p.uEmi, 0); gl.uniform2f(p.uR, W, H); unir(2, T.negra); unir(3, T.negra);
+    var p = P.sprite, tex = function (i, t) { hacer(function () { unir(i, t); }); };
+    hacer(function () { gl.useProgram(p.p); gl.uniform1i(p.uA, 0); gl.uniform1i(p.uB, 1); gl.uniform2f(p.uR, W, H); });
     function X_(x) { return X + x * u; } function Y_(y) { return y0 - y * u; }
     // Sombra: la del sol se quita de noche o con el cielo gris; la de contacto se queda siempre
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); unir(1, T.sombra); var sol = (1 - k1) * (1 - est.gris * 0.85) * (1 - est.crep * 0.5);
+    mezclar(0); tex(1, T.sombra); var sol = (1 - k1) * (1 - est.gris * 0.85) * (1 - est.crep * 0.5);
     cuadro(X_(SOMBRA.x0), Y_(SOMBRA.z1), X_(SOMBRA.x1), Y_(SOMBRA.z0), 0, 0.5, 1, 1, [1, 1, 1], 0.95 - 0.25 * k1, 0, 1, 0);
     if (sol > 0.01) cuadro(X_(SOMBRA.x0), Y_(SOMBRA.z1), X_(SOMBRA.x1), Y_(SOMBRA.z0), 0, 0, 1, 0.5, [1, 1, 1], sol * 0.92, 0, 1, 0);
     soltar(p);
     // Reflejo en la calle mojada
-    unir(1, T[est.texCarro]);
-    if (est.lluvia > 0.02) { var o = est.lluvia * 0.30, b = [0.75 * l[0], 0.78 * l[1], 0.85 * l[2]], ya = Y_(-0.02), yb = Y_(-0.95); cuadro(X_(MARCO.x0), ya, X_(MARCO.x1), yb, 0, 1 - 0.30 / 2.4, 1, 1 - 1.55 / 2.4, b, o * 0.35, 0, 1, 0); soltar(p); }
+    tex(1, T[est.texCarro]);
+    if (niv.extra && est.lluvia > 0.02) { var o = est.lluvia * 0.30, b = [0.75 * l[0], 0.78 * l[1], 0.85 * l[2]], ya = Y_(-0.02), yb = Y_(-0.95); cuadro(X_(MARCO.x0), ya, X_(MARCO.x1), yb, 0, 1 - 0.30 / 2.4, 1, 1 - 1.55 / 2.4, b, o * 0.35, 0, 1, 0); soltar(p); }
     // Huecos de las ruedas (casi negros) y ruedas
     var r = est.d / RADIO, fr = ((r / VUELTA) % 1 + 1) % 1 * CUADROS, i0 = Math.floor(fr), t = fr - i0, giroV = est.vel / RADIO, bo = limitar((giroV - 7) / 24, 0, 0.75), R_ = D3.ruedas, bl = D3.blanco;
-    unir(0, T.comun);
+    tex(0, T.comun);
     for (i = 0; i < 2; i++) { var hx = EJES[i]; cuadro(X_(hx - 0.33), Y_(0.72), X_(hx + 0.40), Y_(0.44), bl[0], bl[1], bl[0], bl[1], [0.018, 0.018, 0.02], 1, 0, 0, 0); cuadro(X_(hx - 0.27), Y_(0.46), X_(hx + 0.27), Y_(0.16), bl[0], bl[1], bl[0], bl[1], [0.018, 0.018, 0.02], 1, 0, 0, 0); }
-    soltar(p); unir(1, T.ruedas);
+    soltar(p); tex(1, T.ruedas);
     for (i = 0; i < 2; i++) {
       var y = est.rueda[i], x0 = X_(EJES[i] + R_.x0), x1 = X_(EJES[i] + R_.x1), yt = Y_(R_.z1 + y), yb2 = Y_(R_.z0 + y);
       var dib = function (n, a) { n += i * (CUADROS + 1); var cx = n % R_.col, cy = Math.floor(n / R_.col), m = 0.5; cuadro(x0, yt, x1, yb2, (cx * R_.cel + m) / R_.w, (cy * R_.cel + m) / R_.h, ((cx + 1) * R_.cel - m) / R_.w, ((cy + 1) * R_.cel - m) / R_.h, l, a, 0, 1, 0); };
@@ -379,20 +424,20 @@
     }
     soltar(p);
     // Carrocería, con el cabeceo
-    unir(1, T[est.texCarro]); var sy = est.sube * u, gx = X_(-0.03), gy = Y_(0.45) - sy;
-    if (est.texAntes && est.mezcla < 1) { unir(1, T[est.texAntes]); giro(gx, gy, -est.pitch, X_(MARCO.x0), Y_(MARCO.z1) - sy, X_(MARCO.x1), Y_(MARCO.z0) - sy, 0, 0, 1, 1, l, 1, 0, 1, 0); soltar(p); unir(1, T[est.texCarro]); }
+    tex(1, T[est.texCarro]); var sy = est.sube * u, gx = X_(-0.03), gy = Y_(0.45) - sy;
+    if (est.texAntes && est.mezcla < 1) { tex(1, T[est.texAntes]); giro(gx, gy, -est.pitch, X_(MARCO.x0), Y_(MARCO.z1) - sy, X_(MARCO.x1), Y_(MARCO.z0) - sy, 0, 0, 1, 1, l, 1, 0, 1, 0); soltar(p); tex(1, T[est.texCarro]); }
     giro(gx, gy, -est.pitch, X_(MARCO.x0), Y_(MARCO.z1) - sy, X_(MARCO.x1), Y_(MARCO.z0) - sy, 0, 0, 1, 1, l, est.texAntes ? est.mezcla : 1, 0, 1, 0); soltar(p);
     // Luces
     var F = est.faros; if (F > 0.02) {
       var cs = Math.cos(-est.pitch), sn = Math.sin(-est.pitch), pt = function (x, y, z) { var k = kDe(z), a = X + (CAM_X + (x - CAM_X) * k) * u, b = y0 - (CAM_ALTO + (y - CAM_ALTO) * k) * u - sy, dx = a - gx, dy = b - gy; return [gx + dx * cs - dy * sn, gy + dx * sn + dy * cs]; };
-      gl.blendFunc(gl.ONE, gl.ONE); var f1 = pt(NARIZ, 0.88, 0.327), f2 = pt(NARIZ, 0.88, 1.263), tr = pt(COLA, 0.565, 0.02);
+      mezclar(1); var f1 = pt(NARIZ, 0.88, 0.327), f2 = pt(NARIZ, 0.88, 1.263), tr = pt(COLA, 0.565, 0.02);
       if (k1 > 0.02) { var lg = 7.5 * u; [[f1, 0.17], [f2, 0.12]].forEach(function (h) { cuadro(h[0][0], h[0][1] - lg * 0.30, h[0][0] + lg, h[0][1] + lg * 0.30, 0, -0.95, 1, 1.15, [1, 0.92, 0.72], h[1] * k1, 1, 0, 0); }); }
       brillo(f2[0], f2[1], 0.30 * u, [1, 0.95, 0.82], 0.70 * F); brillo(f1[0], f1[1], 0.42 * u, [1, 0.95, 0.82], 0.95 * F); brillo(f1[0], f1[1], 0.13 * u, [1, 1, 0.95], 0.9 * F);
       brillo(tr[0], tr[1], (est.frena > 0.2 ? 0.40 : 0.27) * u, [1, 0.13, 0.07], (est.frena > 0.2 ? 1 : 0.75) * F); soltarBrillos();
-    } else if (est.frena > 0.2) { gl.blendFunc(gl.ONE, gl.ONE); brillo(X_(COLA), Y_(0.565) - sy, 0.22 * u, [1, 0.13, 0.07], 0.7); soltarBrillos(); }
+    } else if (est.frena > 0.2) { mezclar(1); brillo(X_(COLA), Y_(0.565) - sy, 0.22 * u, [1, 0.13, 0.07], 0.7); soltarBrillos(); }
     // Polvo
     if (est.polvo.length) {
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); est.polvo.forEach(function (g) { var v = 1 - g.t / g.vida; brillo(X_(g.x), Y_(g.y), g.r * u, [0.82 * Math.max(l[0], 0.2), 0.66 * Math.max(l[1], 0.2), 0.46 * Math.max(l[2], 0.2)], g.a * v * Math.min(1, g.t * 7), 1, g.r * u * 0.72); }); soltarBrillos();
+      mezclar(0); est.polvo.forEach(function (g) { var v = 1 - g.t / g.vida; brillo(X_(g.x), Y_(g.y), g.r * u, [0.82 * Math.max(l[0], 0.2), 0.66 * Math.max(l[1], 0.2), 0.46 * Math.max(l[2], 0.2)], g.a * v * Math.min(1, g.t * 7), 1, g.r * u * 0.72); }); soltarBrillos();
     }
   }
   function mover(c, dt) {
@@ -408,12 +453,11 @@
     for (i = 0; i < n; i++) { est.vSube += ((obS - est.sube) * 95 - est.vSube * 7.5) * h; est.sube += est.vSube * h; est.vPitch += ((obP - est.pitch) * 80 - est.vPitch * 7) * h; est.pitch += est.vPitch * h; }
     // Polvo de la rueda de atrás
     est.polvo = est.polvo.filter(function (q) { q.t += dt; q.x -= (v * 0.72 + 0.3) * dt; q.y += 0.34 * dt; q.r += (0.55 + v * 0.10) * dt; return q.t < q.vida; });
-    if (c.polvo && !est.lluvia && v > 0.5) { est.cuota = (est.cuota || 0) + dt * (5 + v * 2.4); while (est.cuota > 1 && est.polvo.length < 40) { est.cuota--; est.polvo.push({ x: EJES[Math.random() < 0.75 ? 1 : 0] - 0.30 - Math.random() * 0.15, y: 0.10 + Math.random() * 0.12, r: 0.13 + Math.random() * 0.10, a: 0.20 + Math.random() * 0.16, vida: 1.3 + Math.random() * 1.0, t: 0 }); } }
-    moverTrafico(c, dt);
+    if (niv.extra && c.polvo && !est.lluvia && v > 0.5) { est.cuota = (est.cuota || 0) + dt * (5 + v * 2.4); while (est.cuota > 1 && est.polvo.length < 40) { est.cuota--; est.polvo.push({ x: EJES[Math.random() < 0.75 ? 1 : 0] - 0.30 - Math.random() * 0.15, y: 0.10 + Math.random() * 0.12, r: 0.13 + Math.random() * 0.10, a: 0.20 + Math.random() * 0.16, vida: 1.3 + Math.random() * 1.0, t: 0 }); } }
   }
 
   // ---------- Cada cuadro ----------
-  var antes = 0, pedido = 0, reducido = false, medidas = { n: 0, s: 0, malo: 0 };
+  var antes = 0, pedido = 0, reducido = false, medidas = { n: 0, s: 0, bien: 0 };
   try { reducido = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* nada */ }
   function escenaPedida() { var r = document.querySelector('input[name="escena"]:checked'); return r ? r.id.replace('esc-', '') : 'carretera'; }
   function cambiarEscena() {
@@ -423,32 +467,48 @@
   }
   function dibujar() {
     var c = ESCENAS[est.escena]; medir(); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
-    if (est.antes && est.fundido < 1 && T[est.antes]) escena(est.antes, 1, true);
-    var L = escena(est.escena, est.antes ? est.fundido : 1, !est.antes);
+    if (est.antes && est.fundido < 1 && T[est.antes]) escena(est.antes, 1);
+    var L = escena(est.escena, est.antes ? est.fundido : 1);
     if (T[est.texCarro] && T.ruedas) carro(c, L);
-    if (c.frente.length) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); usarSprites(est.escena, L); c.frente.forEach(function (f, j) { fila(f, j + 60, c, L, 1); }); soltar(P.sprite); }
+    if (c.frente.length) { mezclar(0); var ps = usarSprites(est.escena, L); c.frente.forEach(function (f, j) { fila(f, j + 60, c, L, 1); }); soltar(ps); }
+    despachar();
   }
   function cuadroNuevo(t) {
     pedido = 0; if (!activo) return;
+    try { avanzar(t); } catch (e) { fallar('el 3D falló en esta pantalla (' + String(e.message).slice(0, 120) + ')'); return; }
+    pedido = requestAnimationFrame(cuadroNuevo);
+  }
+  function avanzar(t) {
     var ms = antes ? t - antes : 16; antes = t; var dt = limitar(ms / 1000, 0.001, 0.1);
     cambiarEscena();
     if (est.escena) {
       est.fundido = Math.min(1, est.fundido + dt / 0.9); if (est.fundido >= 1) est.antes = null;
       if (est.texAntes) { est.mezcla = Math.min(1, est.mezcla + dt / 0.5); if (est.mezcla >= 1) est.texAntes = null; }
-      luzDelMomento(dt); mover(ESCENAS[est.escena], dt); dibujar();
+      luzDelMomento(dt); mover(ESCENAS[est.escena], dt);
+      // Detenido y sin nada que cambie: se deja el último cuadro puesto (descansa la pantalla en los semáforos)
+      var clave = [est.escena, est.antes, est.d.toFixed(3), est.noche.toFixed(2), est.crep.toFixed(2), est.gris.toFixed(2), est.lluvia.toFixed(2), est.texCarro, est.texAntes, est.mezcla, Math.round(est.sube * 1000) | 0, Math.round(est.pitch * 5000) | 0, est.frena > 0.2, est.polvo.length, est.nivel, est.calidad, est.ancho].join();
+      if (clave !== est.clave || est.fundido < 1) { est.clave = clave; dibujar(); }
       if (!raiz.classList.contains('con-3d')) raiz.classList.add('con-3d');
       vigilar(ms);
     }
-    pedido = requestAnimationFrame(cuadroNuevo);
   }
-  // Si va lento, primero baja la resolución y, si ni así, vuelve al estilo Clásico
+  // Gráficos en Automático: mide y va bajando de nivel, y al final la resolución. Nunca quita el 3D: eso lo decide quien maneja.
+  function ponerNivel(n) {
+    est.nivel = n; niv = NIVELES[n]; medidas = { n: 0, s: 0, bien: 0 }; est.ancho = 0;
+    if (gl) Object.keys(T).forEach(function (k) { if (k !== 'negra') { gl.bindTexture(gl.TEXTURE_2D, T[k]); filtrar(T[k]); } });
+  }
+  function graficos(g) {
+    if (est.graficos === g) return; est.graficos = g; est.calidad = 1; est.tope = null; ponerNivel(NIVELES[g] ? g : 'medio'); avisar();
+  }
   function vigilar(ms) {
-    if (document.hidden || ms > 400 || est.fijo) return;
-    if (est.t < 2.5) return; medidas.n++; medidas.s += ms; if (medidas.n < 90) return;
-    var m = medidas.s / medidas.n; medidas.n = medidas.s = 0; est.ms = m;
-    if (m > 30 && est.calidad > 0.55) { est.calidad = Math.max(0.55, est.calidad - 0.18); medidas.malo = 0; }
-    else if (m > 55) { if (++medidas.malo >= 4) { fallar('la pantalla lo mueve muy lento (' + Math.round(1000 / m) + ' cuadros por segundo)'); } }
-    else medidas.malo = 0;
+    if (document.hidden || ms > 1000 || est.t < 2.5) return;
+    medidas.n++; medidas.s += ms; if (medidas.n < 60 && medidas.s < 5000) return;
+    var m = medidas.s / medidas.n, i = ORDEN.indexOf(est.nivel); medidas.n = medidas.s = 0; est.ms = m;
+    if (est.graficos !== 'auto' || est.fijo) return;
+    if (m > 36) {
+      medidas.bien = 0;
+      if (i > 0) { est.tope = i - 1; ponerNivel(ORDEN[i - 1]); } else if (est.calidad > 0.62) est.calidad -= 0.19;
+    } else if (m < 19 && ++medidas.bien >= 6 && i < 2 && (est.tope === null || i < est.tope)) ponerNivel(ORDEN[i + 1]);
   }
   function seguir() { if (activo && !pedido && !document.hidden) { antes = 0; pedido = requestAnimationFrame(cuadroNuevo); } }
 
@@ -463,10 +523,10 @@
     return true;
   }
   function armar() {
-    var at = ['aP', 'aU', 'aL', 'aF']; aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    P.sprite = programa(V_SPRITE, F_SPRITE, ['uR', 'uA', 'uB', 'uAn', 'uBn', 'uNiebla', 'uEmi'], at); P.tira = programa(V_SPRITE, F_TIRA, ['uR', 'uA', 'uAn', 'uNiebla', 'uEmi', 'uBase'], at); P.brillo = programa(V_SPRITE, F_BRILLO, ['uR'], at);
-    P.piso = programa(V_PISO, F_PISO, ['uR', 'uVia', 'uLado', 'uAcera', 'uC', 'uG', 'uBorde', 'uAceraZ', 'uLin', 'uTinte', 'uTinteL', 'uAmb', 'uNiebla', 'uDens', 'uAlfa', 'uFaros', 'uLamp', 'uHuella', 'uParche', 'uMojado'], at);
-    datosV = new Float32Array(MAXV * CAMPOS); buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, datosV.byteLength, gl.DYNAMIC_DRAW);
+    var N = '#define NOCHE\n'; aniso = gl.getExtension('EXT_texture_filter_anisotropic'); pisos = {};
+    P.sprite = programa(V_SPRITE, F_SPRITE, ['uR', 'uA', 'uB', 'uNiebla'], ATRIB); P.spriteN = programa(V_SPRITE, N + F_SPRITE, ['uR', 'uA', 'uB', 'uAn', 'uBn', 'uNiebla', 'uEmi'], ATRIB);
+    P.tira = programa(V_SPRITE, F_TIRA, ['uR', 'uA', 'uNiebla', 'uBase'], ATRIB); P.tiraN = programa(V_SPRITE, N + F_TIRA, ['uR', 'uA', 'uAn', 'uNiebla', 'uEmi', 'uBase'], ATRIB); P.brillo = programa(V_SPRITE, F_BRILLO, ['uR'], ATRIB);
+    datosV = new Float32Array(MAXV * CAMPOS); buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, 64, gl.STREAM_DRAW);
     [[0, 2, 0], [1, 2, 2], [2, 4, 4], [3, 3, 8]].forEach(function (q) { gl.enableVertexAttribArray(q[0]); gl.vertexAttribPointer(q[0], q[1], gl.FLOAT, false, CAMPOS * 4, q[2] * 4); });
     T.negra = negra();
   }
@@ -477,7 +537,7 @@
   function encender() {
     if (activo) return true; motivo = '';
     if (!preparar()) { avisar(); return false; }
-    activo = true; medidas = { n: 0, s: 0, malo: 0 };
+    activo = true; medidas = { n: 0, s: 0, bien: 0 };
     if (listo) seguir(); else arrancar();
     avisar(); return true;
   }
@@ -494,5 +554,5 @@
   // Nubes con volumen para el cielo (se usan en CSS)
   raiz.style.setProperty('--img-nubes', 'url("' + direccion('nubes') + '")'); raiz.style.setProperty('--img-nubes-densas', 'url("' + direccion('nubes-densas') + '")');
 
-  window.jimny3D = { encender: encender, apagar: apagar, pintar: pintar, colores: D3.colores, estado: est, dibujar: function () { dibujar(); }, activo: function () { return activo; }, listo: function () { return raiz.classList.contains('con-3d'); }, motivo: function () { return motivo; }, _escenas: ESCENAS };
+  window.jimny3D = { encender: encender, apagar: apagar, pintar: pintar, graficos: graficos, colores: D3.colores, estado: est, dibujar: function () { dibujar(); }, activo: function () { return activo; }, listo: function () { return raiz.classList.contains('con-3d'); }, motivo: function () { return motivo; }, _escenas: ESCENAS };
 })();

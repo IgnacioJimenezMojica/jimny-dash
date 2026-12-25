@@ -5,8 +5,10 @@
    - Colores originales del Jimny de tres puertas. El marfil, el
      amarillo y el azul también salieron con el techo negro.
    - Estilo "3D" (js/escena3d.js) o "Clásico" (los dibujos en SVG).
-     Si la pantalla no puede con el 3D, se queda en Clásico y aquí
-     se dice por qué.
+     Si la pantalla no tiene WebGL, se queda en Clásico y aquí se
+     dice por qué.
+   - Gráficos del 3D: Auto, Bajo, Medio o Alto. Muestra a cuántos
+     cuadros por segundo va, para escoger con el dato en la mano.
    - Se guarda en la base de datos del carro (db.js), así también
      va en el respaldo.
    ========================================================= */
@@ -36,10 +38,14 @@
   function color() { var c = datos().color; return COLORES.filter(function (x) { return x.id === c; })[0] || COLORES[0]; }
   function estilo() { return forzado || datos().estilo; }
 
+  // La primera versión 3D volvía sola al Clásico si iba lenta, y lo dejaba guardado: se le da otra oportunidad
+  if (/lento/.test(datos().motivo || '')) { datos().estilo = '3d'; datos().motivo = ''; db.guardar(); }
+
   function aplicar() {
     var c = color();
     document.querySelector('.carro').style.setProperty('--color-carro', c.dibujo || c.hex);
     if (!D) return;
+    D.graficos(datos().graficos || 'auto');
     D.pintar(c.id + (c.techo && datos().techoNegro ? '-negro' : ''));
     if (estilo() === '3d') { if (!D.activo() && !D.motivo()) D.encender(); }
     else if (D.activo()) D.apagar();
@@ -53,24 +59,32 @@
     [].forEach.call(caja.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-color') === c.id)); });
     a('color-nombre').textContent = c.nombre + (c.techo && datos().techoNegro ? ', techo negro' : '');
     bloque.querySelector('.a-techo').hidden = !c.techo; document.getElementById('a-techo').checked = !!datos().techoNegro;
-    var en3d = !!(D && D.activo()), motivo = D ? D.motivo() || (en3d ? '' : datos().motivo || '') : 'falta el archivo de la escena 3D';
+    var en3d = !!(D && D.activo()), motivo = D ? D.motivo() : 'falta el archivo de la escena 3D';
     [].forEach.call(bloque.querySelectorAll('[data-estilo-escena]'), function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-estilo-escena') === '3d') === en3d)); });
-    a('estilo-ayuda').textContent = motivo ? 'Quedó en Clásico: ' + motivo + '. Toca 3D para intentarlo otra vez.' : 'El 3D se ve mejor. Si la pantalla se pone lenta, usa el Clásico; si va muy lenta, se cambia solo.';
+    a('estilo-ayuda').textContent = motivo ? 'Quedó en Clásico: ' + motivo + '. Toca 3D para intentarlo otra vez.' : 'El 3D se ve mejor. El Clásico son los dibujos de antes: es lo más liviano.';
+    bloque.querySelector('.a-graficos').hidden = !en3d;
+    [].forEach.call(bloque.querySelectorAll('[data-graficos]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-graficos') === (datos().graficos || 'auto'))); });
+    velocidad();
   }
+
+  function velocidad() {
+    if (!D || !D.activo()) return;
+    var e = D.estado, n = { bajo: 'Bajo', medio: 'Medio', alto: 'Alto' }[e.nivel];
+    a('graficos-ahora').textContent = 'Ahora: ' + n + (e.calidad < 0.99 ? ' con menos resolución' : '') + (e.ms ? ', ' + Math.round(1000 / e.ms) + ' cuadros por segundo' : ', midiendo...') + '.';
+  }
+  setInterval(function () { if (document.getElementById('ajustes').checked) velocidad(); }, 1500);
 
   bloque.hidden = false;
   bloque.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-color]'), e = ev.target.closest('[data-estilo-escena]');
     if (b) { datos().color = b.getAttribute('data-color'); db.guardar(); }
-    if (e) { forzado = null; datos().estilo = e.getAttribute('data-estilo-escena'); datos().motivo = ''; db.guardar(); if (D && datos().estilo === '3d' && !D.activo()) D.encender(); }
-    if (b || e) { aplicar(); pintar(); }
+    if (e) { forzado = null; datos().estilo = e.getAttribute('data-estilo-escena'); db.guardar(); if (D && datos().estilo === '3d' && !D.activo()) D.encender(); }
+    var g = ev.target.closest('[data-graficos]');
+    if (g) { datos().graficos = g.getAttribute('data-graficos'); db.guardar(); }
+    if (b || e || g) { aplicar(); pintar(); }
   });
   document.getElementById('a-techo').addEventListener('change', function (ev) { datos().techoNegro = ev.target.checked; db.guardar(); aplicar(); pintar(); });
-  window.addEventListener('jimny-3d', function (ev) {
-    // Si se apagó por lento, se recuerda: la próxima vez abre directo en Clásico
-    var m = ev.detail && ev.detail.motivo; if (m && /lento/.test(m) && !forzado) { datos().estilo = 'clasico'; datos().motivo = m; db.guardar(); }
-    pintar();
-  });
+  window.addEventListener('jimny-3d', pintar);
   // Al importar un respaldo cambia la base de datos: se vuelve a leer
   window.addEventListener('jimny-db', function () { aplicar(); pintar(); });
 

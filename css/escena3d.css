@@ -28,10 +28,18 @@
 .con-3d .nubes { background-image: var(--img-nubes); --alto: 34vh; top: 4vh; }
 .con-3d .nubes-densas { background-image: var(--img-nubes-densas); --alto: 40vh; top: 0; }
 
-/* El velo oscuro de noche no está: las nubes se oscurecen aquí */
+/* De noche las nubes casi no se ven. Sin filtros: aplicarle uno a algo que se mueve cuesta en cada cuadro */
 .con-3d #luz-noche:checked ~ .escenario .escena .nubes,
-.con-3d.luz-noche #luz-auto:checked ~ .escenario .escena .nubes { filter: brightness(0.22) saturate(1.4); opacity: 0.55; }
-.con-3d.luz-crepusculo #luz-auto:checked ~ .escenario .escena .nubes { filter: brightness(0.95) sepia(0.35) saturate(1.5) hue-rotate(-18deg); opacity: 0.85; }
+.con-3d.luz-noche #luz-auto:checked ~ .escenario .escena .nubes { opacity: 0.10; }
+.con-3d.luz-crepusculo #luz-auto:checked ~ .escenario .escena .nubes { opacity: 0.7; }
+
+/* Las estrellas no titilan en 3D: obligaban a repintar medio cielo en cada cuadro, hasta de día */
+.con-3d .titilar { animation: none; }
+
+/* De día el cielo de noche está tapado: no se dibuja (se espera a que termine el fundido) */
+.con-3d .cielo-noche { transition: visibility 0s linear 0s; }
+.con-3d #luz-dia:checked ~ .escenario .cielo-noche,
+.con-3d.luz-diurna #luz-auto:checked ~ .escenario .cielo-noche { visibility: hidden; transition-delay: 2.2s; }
 
 /* ---------- Ajustes: color y estilo ---------- */
 .a-colores { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0; }
@@ -43,4 +51,5 @@
 .a-colores button[aria-pressed="true"] { border-color: #ffffff; outline: 3px solid #3fae6a; outline-offset: 2px; }
 .a-techo { display: flex; margin: 6px 0; }
 .a-techo[hidden] { display: none; }
-[data-estilo-escena][aria-pressed="true"] { background: #ffffff; color: #1d2329; border-color: #ffffff; }
+[data-estilo-escena][aria-pressed="true"],
+[data-graficos][aria-pressed="true"] { background: #ffffff; color: #1d2329; border-color: #ffffff; }

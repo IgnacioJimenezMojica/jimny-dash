@@ -42,7 +42,7 @@
       destinos: { lista: [], activo: null },
       pantalla: { ocultas: [] },   // tarjetas del panel que no se quieren ver
       escenas: { aprender: true }, // aprender la escena de cada zona (zonas.js)
-      apariencia: { color: 'jungla', techoNegro: false, estilo: '3d' }, // color del carro y estilo de la escena (apariencia.js)
+      apariencia: { color: 'jungla', techoNegro: false, estilo: '3d', graficos: 'auto' }, // color del carro y estilo de la escena (apariencia.js)
     };
   }
 
